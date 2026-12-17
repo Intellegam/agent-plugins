@@ -109,6 +109,11 @@ triage. On `pr-closed`, stop the waiter and report the final state.
 When the PR body has a PR card, refresh it on each pass as the `merge-risk`
 skill's Refresh step describes.
 
+When a PR has prior authorization to keep its Code Tour current, run the
+Code Tour phase for a new review-ready head after re-arming the waiter. Apply
+the same check when a draft becomes ready for review. Skip generation when
+the current revision already has the requested artifact.
+
 ### 2. Verify and classify findings
 
 | Class | Meaning | Action |

@@ -104,7 +104,8 @@ Phases 5 and 6 skip branch promotions: the `promote` skill carries them to the e
 After opening a PR and before babysitting it, handle the reviewer walkthrough as a separate workflow phase:
 
 - If repository guidance requires a code tour or the user requested one, run `/code-tour:code-tour` in Claude Code or `$code-tour:code-tour` in Codex. If the skill is unavailable, report that instead of silently skipping the requirement.
-- Creating the local tour does not authorize publishing it or posting to the PR. Follow the code-tour skill's separate authorization boundary for external actions.
+- A request to publish a Code Tour to the PR chooses native artifact delivery for that PR. Pass that intent to the skill and use its GitHub publishing path after build and verification. Keep the artifact current during babysitting when the user has asked for refreshes on that PR.
+- Skip generation when GitHub already lists the requested kind of Code Tour for the current PR head, unless the user asks to rebuild it. Keep publication optional so a build or GitHub error does not hold up the PR.
 
 Do not install code-tour automatically. It remains an optional companion plugin that owns tour generation and delivery.
 

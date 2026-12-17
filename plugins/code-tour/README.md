@@ -12,10 +12,10 @@ export the PR diff, scaffold a workspace, author `tour.tsx`, build, and deliver 
 When the host supports writable sub-agents, the invoking agent delegates tour creation to one fresh
 worker while retaining delivery and external-action decisions itself. Claude Code uses the packaged
 `code-tour-author` agent; Codex creates an equivalent fresh worker with `spawn_agent`.
-Host adapters define optional publishing for Claude Code and OpenAI Codex/ChatGPT Work; publishing
-and posting a link to the PR require explicit authorization. Invoke it directly or ask the agent to
-"create a code tour for PR N". The `setup.sh` → edit `tour.tsx` → `bun run build` commands below
-are that same flow run by hand.
+Ask the agent to “create a code tour for PR N and publish it to the PR” to
+use the [native GitHub artifact procedure](skills/code-tour/references/github-pr.md).
+For other hosting destinations, follow the host adapter. Run the same authoring
+flow by hand with `setup.sh`, editing `tour.tsx`, and `bun run build`.
 
 ## The contract
 
