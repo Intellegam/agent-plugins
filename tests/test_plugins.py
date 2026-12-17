@@ -1,6 +1,8 @@
 import json
 import os
+import shutil
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,12 +11,12 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
 
 
-def read(path, revision=None):
-    if revision:
-        return json.loads(subprocess.check_output(
-            ["git", "show", f"{revision}:{path.relative_to(ROOT)}"], cwd=ROOT
-        ))
+def read(path):
     return json.loads(path.read_text())
+
+
+def git(root, *args):
+    return subprocess.check_output(["git", *args], cwd=root, text=True)
 
 
 class PluginContracts(unittest.TestCase):
@@ -28,7 +30,13 @@ class PluginContracts(unittest.TestCase):
                 path.parents[1].name: read(path)
                 for path in ROOT.glob(f"plugins/*/.{host}-plugin/plugin.json")
             }
-            entries = read(ROOT / catalog)["plugins"]
+            market = read(ROOT / catalog)
+            self.assertEqual(market["name"], "intellegam-agent-plugins")
+            if host == "claude":
+                self.assertIsInstance(market["owner"]["name"], str)
+                self.assertTrue(market["owner"]["name"].strip())
+            self.assertTrue(manifests, host)
+            entries = market["plugins"]
             self.assertCountEqual([entry["name"] for entry in entries], list(manifests))
             for entry in entries:
                 name = entry["name"]
@@ -43,14 +51,19 @@ class PluginContracts(unittest.TestCase):
                         self.assertEqual(entry["source"], path)
                         self.assertEqual(entry["version"], version)
                     else:
+                        self.assertIsInstance(entry.get("policy", {}), dict)
                         self.assertEqual(entry["source"], {"source": "local", "path": path})
                         self.assertNotIn("version", entry)
 
     def test_mcp_servers_are_pinned(self):
-        for plugin, server in (("codex", "codex-agent"), ("claude-code", "claude-agent")):
+        for plugin, server, launcher in (
+            ("codex", "codex-agent", ["bunx"]),
+            ("claude-code", "claude-agent", ["npx", "-y"]),
+        ):
             config = read(ROOT / "plugins" / plugin / ".mcp.json")
-            args = config["mcpServers"][server]["args"]
-            package = next(arg for arg in args if not arg.startswith("-"))
+            command = config["mcpServers"][server]
+            *prefix, package = [command["command"], *command["args"]]
+            self.assertEqual(prefix, launcher)
             self.assertRegex(package, rf"^github:Intellegam/{plugin}-mcp#v{VERSION}\Z")
 
     def test_shipped_changes_refresh_plugin_cache(self):
@@ -58,23 +71,37 @@ class PluginContracts(unittest.TestCase):
         if not base:
             self.skipTest("Set PLUGIN_BASE to the base commit for release checks")
 
-        def git(*args):
-            return subprocess.check_output(["git", *args], cwd=ROOT, text=True).splitlines()
+        self.assert_shipped_versions(ROOT, base)
 
-        previous = git("ls-tree", "-r", "--name-only", base, "--", "plugins")
-        changes = git("diff", "--no-renames", "--name-only", base, "--", "plugins")
+    def assert_shipped_versions(self, root, base):
+        previous = git(root, "ls-tree", "-r", "--name-only", "-z", base, "--", "plugins").split("\0")
+        changes = git(root, "diff", "--no-renames", "--name-only", "-z", base, "--", "plugins").split("\0")
         changed_plugins = {
             path.parts[1] for path in map(Path, changes)
-            if len(path.parts) >= 3 and path.parts[2] != "README.md"
-            and "tests" not in path.parts[2:] and path != Path("plugins/code-tour/package.json")
+            if len(path.parts) >= 3 and path.parts[2] not in {"README.md", "tests"}
         }
-        for manifest in ROOT.glob("plugins/*/.*-plugin/plugin.json"):
+        for manifest in root.glob("plugins/*/.*-plugin/plugin.json"):
             plugin = manifest.parents[1].name
-            if plugin in changed_plugins and str(manifest.relative_to(ROOT)) in previous:
-                with self.subTest(plugin=plugin, host=manifest.parent.name):
-                    old = read(manifest, base)["version"]
-                    new = read(manifest)["version"]
-                    self.assertGreater(
-                        tuple(map(int, new.split("."))), tuple(map(int, old.split("."))),
-                        f"Bump {plugin} to refresh cached installations",
-                    )
+            if plugin in changed_plugins and str(manifest.relative_to(root)) in previous:
+                old = json.loads(git(root, "show", f"{base}:{manifest.relative_to(root)}"))["version"]
+                self.assertRegex(old, rf"^{VERSION}\Z")
+                new = read(manifest)["version"]
+                self.assertGreater(
+                    tuple(map(int, new.split("."))), tuple(map(int, old.split("."))),
+                    f"Bump {plugin} to refresh cached installations",
+                )
+
+    def test_unversioned_skill_edit_fails_the_release_check(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            plugin = Path("plugins/dev-workflow")
+            for path in (plugin / ".claude-plugin/plugin.json", plugin / "skills/dev-check/SKILL.md"):
+                (root / path).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT / path, root / path)
+
+            git(root, "init", "--quiet")
+            git(root, "add", ".")
+            base = git(root, "write-tree").strip()
+            (root / plugin / "skills/dev-check/SKILL.md").write_text("Changed skill")
+            with self.assertRaisesRegex(AssertionError, "Bump dev-workflow"):
+                self.assert_shipped_versions(root, base)
