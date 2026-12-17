@@ -6,6 +6,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSION = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
 
 
 def read(path, revision=None):
@@ -35,7 +36,7 @@ class PluginContracts(unittest.TestCase):
                     manifest = manifests[name]
                     self.assertEqual(manifest["name"], name)
                     version = manifest["version"]
-                    self.assertRegex(version, r"^\d+\.\d+\.\d+$")
+                    self.assertRegex(version, rf"^{VERSION}\Z")
                     self.assertEqual(version, versions.setdefault(name, version))
                     path = f"./plugins/{name}"
                     if host == "claude":
@@ -50,7 +51,7 @@ class PluginContracts(unittest.TestCase):
             config = read(ROOT / "plugins" / plugin / ".mcp.json")
             args = config["mcpServers"][server]["args"]
             package = next(arg for arg in args if not arg.startswith("-"))
-            self.assertRegex(package, rf"^github:Intellegam/{plugin}-mcp#v\d+\.\d+\.\d+$")
+            self.assertRegex(package, rf"^github:Intellegam/{plugin}-mcp#v{VERSION}\Z")
 
     def test_shipped_changes_refresh_plugin_cache(self):
         base = os.environ.get("PLUGIN_BASE")
@@ -62,13 +63,10 @@ class PluginContracts(unittest.TestCase):
 
         previous = git("ls-tree", "-r", "--name-only", base, "--", "plugins")
         changes = git("diff", "--no-renames", "--name-only", base, "--", "plugins")
-        shipped = {
-            "agents", "assets", "hooks", "skills", "references", "tools", ".mcp.json",
-            ".claude-plugin", ".codex-plugin",
-        }
         changed_plugins = {
             path.parts[1] for path in map(Path, changes)
-            if len(path.parts) >= 3 and path.parts[2] in shipped and "tests" not in path.parts[3:]
+            if len(path.parts) >= 3 and path.parts[2] != "README.md"
+            and "tests" not in path.parts[2:] and path != Path("plugins/code-tour/package.json")
         }
         for manifest in ROOT.glob("plugins/*/.*-plugin/plugin.json"):
             plugin = manifest.parents[1].name
