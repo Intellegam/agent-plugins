@@ -93,19 +93,6 @@ Then install `claude-code`, `dev-workflow`, and `code-tour` from the Plugins Dir
 
 Manual fallback without the plugin system: add the MCP server directly to `~/.codex/config.toml` — snippet in the [claude-code-mcp README](https://github.com/Intellegam/claude-code-mcp#installation).
 
-## Versioning
-
-**Claude Code plugins** — bump the version in both places and keep them in sync:
-
-1. `plugins/<name>/.claude-plugin/plugin.json` - source of truth
-2. `.claude-plugin/marketplace.json` - for discovery/updates
-
-**Codex plugins** — only `plugins/<name>/.codex-plugin/plugin.json` carries a version; `.agents/plugins/marketplace.json` entries are unversioned.
-
-**Dual-host plugins** — keep `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and the Claude marketplace entry on the same release version.
-
-Use semantic versioning (MAJOR.MINOR.PATCH). Plugin versions are their own release stream — a skill or config change still requires a plugin version bump, independent of the referenced MCP server's version.
-
 ## Documentation
 
 - [Create plugins](https://code.claude.com/docs/en/plugins.md)
