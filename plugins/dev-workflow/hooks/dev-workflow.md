@@ -55,7 +55,14 @@ waived. A reviewer's silence or usage-limit notice is not a clean review;
 For branch promotions, `promote` owns the remaining phases. Otherwise, after opening
 a PR, run `code-tour:code-tour` if requested or required by the repo. Report
 a missing skill without installing it. A local tour grants no permission to
-publish or post. Follow the skill’s separate authorization rules.
+publish or post. Follow the skill’s separate authorization rules. A request to
+publish a Code Tour to the PR chooses native artifact delivery for that PR.
+Pass that intent to the skill and use its GitHub publishing path after build
+and verification. Keep the artifact current during babysitting when the user
+has asked for refreshes on that PR. Skip generation when GitHub already lists
+the requested kind of Code Tour for the current PR head, unless the user asks
+to rebuild it. Keep publication optional so a build or GitHub error does not
+hold up the PR.
 
 ### 6. Babysit
 

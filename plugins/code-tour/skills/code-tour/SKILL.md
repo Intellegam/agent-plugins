@@ -133,7 +133,11 @@ Then run the editorial check the build can't: **skim only the headings, prose, a
 
 Follow the loaded host adapter. Building `tour.html` completes a request to create a code tour; publishing, hosting, or posting it externally is a separate action that requires explicit user authorization. Always return the built file or its path and mention that it opens locally by double-click.
 
-When the user explicitly authorizes publishing, use only the host adapter's supported route. Do not substitute an in-chat visualization for the full review surface. After publishing, offer to post the shareable link on the PR, but confirm before doing so because a private or workspace-only URL may not work for every reviewer and a PR comment is outward-facing. On their go-ahead, post or update a single PR comment:
+When the user asks to publish a Code Tour to a GitHub pull request, use the
+[GitHub artifact procedure](references/github-pr.md) on either host. For other
+explicit hosting requests, follow the host adapter. Posting a hosted link as a
+PR comment requires separate authorization. On the user's go-ahead, post or
+update a single PR comment:
 
 ```bash
 gh pr comment <N> --repo owner/name --edit-last --create-if-none \
