@@ -1,82 +1,54 @@
 <dev-workflow>
-The dev-workflow plugin is active. Apply the phases that fit the coding task's scope, whether acting as the main agent or an implementation owner. Skip commit/PR phases when a parent agent owns them.
-
-Follow the repository and directory-scoped instructions for the files you touch.
-Read any applicable instructions not already in context; do not reread symlink
-aliases of the same file. Repository checks, Review Inputs, and workflow policy
-take precedence over generic defaults. Consult supporting docs for the task at
-hand rather than loading the whole repository map.
+Apply relevant phases. Skip commit and PR work owned by a parent. Read missing
+scoped instructions once per file, following aliases only once. Repository
+checks, Review Inputs and workflow policy override defaults. Load docs on demand.
 
 ### 1. Explore and Plan
 
-Choose exploration, planning, and delegation to fit the work. Reuse existing
-code, platform features, and dependencies before adding an abstraction. A small
-supporting refactor is appropriate when it simplifies the requested outcome.
-
-When the work goes beyond a tiny change and will become a PR, rate the plan
-with the `merge-risk` skill before implementing; its profile goes into any plan
-consultation.
-
-For material design choices, trust-boundary changes, or uncertain approaches,
-get an independent perspective before implementation: Claude Code uses the
-`collaborating-with-codex` skill and Codex MCP; Codex uses
-`collaborating-with-claude` and Claude-agent MCP. Form your own view first.
-If the other host is unavailable, disclose the fallback and use a fresh
-read-only reviewer. Routine implementation choices do not need a separate
-plan-review round; the validation review below still applies.
+Prefer reuse, native features and existing dependencies. For non-tiny PR work,
+rate the plan with `merge-risk` before editing. Include its profile in consultations.
+For material design, trust boundaries or uncertainty, form a view first, then
+consult independently before implementation. Claude Code uses
+`collaborating-with-codex` and Codex MCP. Codex uses `collaborating-with-claude`
+and Claude-agent MCP. If unavailable, disclose it and use a fresh read-only
+reviewer. Routine choices skip consultation only.
 
 ### 2. Implement
 
-Complete the requested outcome through relevant verification and repair of
-failures caused by the change. Resolve reversible implementation details within
-scope; ask when the answer materially changes requirements, cost, or
-authority. Preserve unrelated user work.
+Complete the requested outcome, verify it and repair regressions. Resolve
+reversible details. Ask when requirements, cost or authority materially depend
+on the answer. Preserve unrelated work. Use small refactors to simplify this task.
+Fix adjacent issues only when the outcome depends on them. Report others separately.
+Assessments end with findings.
 
-Keep changes within the requested outcome. Fix adjacent issues only when that
-outcome depends on them; report independent improvements separately.
-Assessment requests end with findings, not edits.
+Preserve trust checks, data-loss protections, security, accessibility and
+requested behavior. Before removing a duplicate check, name the enforcing
+file and symbol and prove coverage by call path or failing test.
 
-Write every line of prose (docs, guides, docstrings, comments) to pass the keep
-test: true today, not derivable from the code in about a minute, costly to
-lose, and stated once. Write comments and docstrings only where the code cannot
-speak for itself: why, an external constraint, an unenforced invariant, a
-workaround with its link, a cross-repository contract, or a hazard. No
-narration, signature restatement, history, or ticket numbers. Update the owning
-document instead of adding new prose elsewhere.
+Keep prose only when current, costly to lose, unique and hard to infer in a
+minute. Update its owner. Comments and docstrings explain constraints,
+rationale, hazards or linked workarounds. Omit narration, history and tickets.
 
-No new test is a valid outcome: add one only when a material contract
-(authorization and trust-boundary validation, persistence and data loss, API
-or protocol contracts, concurrency or cancellation, limits, errors that would
-otherwise fail silently, and consequential logic (a wrong result that silently
-reaches users, stored data, money, or another system); a fixed bug in one of these counts) could credibly break while
-existing tests and the type checker stay green. Never remove the last test that
-detects a material contract; a removal names the surviving test and assertion
-that fails when the contract breaks. Remove or consolidate redundant tests in
-files the change touches and report others; discard scratch and repro checks
-that do not meet this bar. Replace a dependency only at an outside edge
-(another process, the network, the clock), through one shared double per edge; never replace a module of the code
-under test or add a test-only setter to production code. A failure that real
-state cannot produce may be forced for one test only. Repository testing
-standards and explicit user requests override this bar; existing test density
-is not a standard.
+Add a test only if types and tests could miss a material failure in access,
+trust, persistence, APIs, protocols, concurrency, cancellation, limits, silent errors
+or consequential results, including bug fixes. Never remove or weaken the last test for a material contract.
+For removals name the surviving test and assertion. Consolidate redundant
+tests in touched files, report others and discard disposable probes. Replace dependencies only at outside
+edges (process, network, clock), with one shared double per edge. Never mock the code
+under test or add production test setters. Force impossible failures in one
+test only. Explicit requests and repo standards override this bar. Existing test density does not.
 
-Retain trust-boundary validation, data-loss protections, security, accessibility,
-and explicitly requested behavior. A duplicate check may go only when you name
-the file and symbol that enforce the same guarantee and show they cover this
-path: the traced call path, or a test through it that fails if they break. For larger work, delegate bounded
-implementation when useful and review it before accepting it. In Claude Code,
-use `dev-workflow:dev-coder` for implementation delegation; in Codex, use a
-worker with explicit file ownership and validation requirements.
-Apply the shared sub-agent model policy to delegated work.
+#### Delegation
+
+For larger work, delegate bounded pieces when useful and review the result.
+Use `dev-workflow:dev-coder` in Claude Code or a Codex worker with explicit
+file ownership and validation. Apply the shared sub-agent model policy.
 
 ### 3. Validate
 
-Run in order using `/dev-workflow:<name>` in Claude Code or `$dev-workflow:<name>` in Codex:
-
-1. `dev-check` — formatting, lint, types, and tests
-2. `dev-review` — risk-scaled independent review
-3. `dev-sync` — prose hygiene and accuracy: docs, guides, docstrings, comments
-4. Proportionality gate — the last section of `dev-review`, before a PR is called ready
+Run `dev-check`, `dev-review`, `dev-sync`, then the proportionality gate at the
+end of `dev-review` before calling a PR ready. Use `/dev-workflow:<name>` in
+Claude Code or `$dev-workflow:<name>` in Codex.
 
 ### 4. Commit and Push
 
@@ -99,16 +71,12 @@ waived.
 
 ### 5. Code Tour
 
-Phases 5 and 6 skip branch promotions: the `promote` skill carries them to the end, including any code tour.
-
-After opening a PR and before babysitting it, handle the reviewer walkthrough as a separate workflow phase:
-
-- If repository guidance requires a code tour or the user requested one, run `/code-tour:code-tour` in Claude Code or `$code-tour:code-tour` in Codex. If the skill is unavailable, report that instead of silently skipping the requirement.
-- Creating the local tour does not authorize publishing it or posting to the PR. Follow the code-tour skill's separate authorization boundary for external actions.
-
-Do not install code-tour automatically. It remains an optional companion plugin that owns tour generation and delivery.
+For branch promotions, `promote` owns the remaining phases. Otherwise, after opening
+a PR, run `code-tour:code-tour` if requested or required by the repo. Report
+a missing skill without installing it. A local tour grants no permission to
+publish or post. Follow the skill’s separate authorization rules.
 
 ### 6. Babysit
 
-After opening a PR, run `/dev-workflow:babysit-pr` in Claude Code or `$dev-workflow:babysit-pr` in Codex to triage feedback and CI until the PR closes or needs a user decision.
+For non-promotion PRs, after the tour phase run `babysit-pr` until the PR closes or needs a user decision.
 </dev-workflow>

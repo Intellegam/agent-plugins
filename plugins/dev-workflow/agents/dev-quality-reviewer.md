@@ -1,6 +1,6 @@
 ---
 name: dev-quality-reviewer
-description: Reviews implementation code AND tests for quality, maintainability, and test value - one reviewer for both sides, because testability is a design concern. Provide minimal context (goal, constraints, scope) but NOT reasoning or justifications - the reviewer should form an independent opinion. Invoked by the dev-workflow:dev-review skill.
+description: Review implementation and tests together for maintainability, coverage gaps and test value.
 tools: ["Read", "Grep", "Glob", "LSP", "Skill"]
 model: opus
 color: cyan

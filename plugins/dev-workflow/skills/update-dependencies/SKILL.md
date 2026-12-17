@@ -1,6 +1,6 @@
 ---
 name: update-dependencies
-description: Audit or safely update project dependencies across package managers. Use when the user asks what is outdated, wants to upgrade packages, assess breaking changes, review version constraints, or prepare dependency-update commits.
+description: Audit outdated packages, breaking changes and version constraints or prepare dependency upgrades across package managers.
 ---
 
 # Update Dependencies
