@@ -1,6 +1,6 @@
 ---
 name: dev-merge-risk-reviewer
-description: Rates how risky a plan or a change is to merge (alignment, impact per area, verification, rollback, error detection) and reports drift from the planned profile. Provide the mode, goal, task source, target, and planned profile, but NOT the author's reasoning for why it is safe. Invoked by the dev-workflow:merge-risk skill.
+description: Rate a plan or diff for merge risk and identify drift from its baseline.
 tools: ["Read", "Grep", "Glob", "LSP"]
 model: opus
 color: orange

@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up or validate a repository's cross-host dev-workflow configuration in AGENTS.md and/or CLAUDE.md. Use when onboarding a repo, when commands/checks, reviewer configuration, or a promotion-policy pointer is missing or stale, or when the user asks to set up the dev workflow, check workflow config, or recommend checks and custom reviewers.
+description: Onboard a repository or validate workflow configuration, checks, reviewers and promotion policy in AGENTS.md or CLAUDE.md.
 ---
 
 # Dev Workflow Setup

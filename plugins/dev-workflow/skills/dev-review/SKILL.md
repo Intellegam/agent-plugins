@@ -1,6 +1,6 @@
 ---
 name: dev-review
-description: Independently review a completed change before pushing or opening a PR, or when a review is requested. Also use for requests to review code, check code quality, or perform a pre-PR review.
+description: Independently review code, tests and correctness on request or before pushing or opening a PR.
 ---
 
 # Code Review

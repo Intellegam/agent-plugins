@@ -1,6 +1,6 @@
 ---
 name: merge-risk
-description: Rate how risky a plan or change is to merge with an independent reviewer, and write or refresh the PR card at the top of the PR body. Use before implementing PR-bound work, inside dev-review, when opening a PR, and when a PR's head changes.
+description: Rate PR plans and diffs independently. Write the PR card at opening and refresh it when the head changes.
 ---
 
 # Merge Risk

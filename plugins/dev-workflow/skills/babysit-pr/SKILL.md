@@ -1,6 +1,6 @@
 ---
 name: babysit-pr
-description: Triage review feedback and CI after opening or updating a PR, following the Code Tour phase, until it closes or needs a user decision. Also use for requested PR triage, review-thread handling, or CI fixes.
+description: Triage CI, reviews and comments after opening or updating a PR (after any tour), or on request, until the PR closes or needs a user decision.
 ---
 
 # Babysit PR

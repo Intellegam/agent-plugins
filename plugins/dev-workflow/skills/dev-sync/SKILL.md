@@ -1,6 +1,6 @@
 ---
 name: dev-sync
-description: Keep the prose a change touches lean and accurate — documentation, AGENTS.md/CLAUDE.md, skills, docstrings, and code comments — after review and before publication. Also use for requests to sync or trim documentation, update AGENTS.md or CLAUDE.md, clean up comments, or check for documentation drift.
+description: Sync or prune docs, guides, skills, docstrings and comments on request or after review before publication.
 ---
 
 # Prose Hygiene and Sync
