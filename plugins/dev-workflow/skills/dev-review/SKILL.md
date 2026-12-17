@@ -1,6 +1,6 @@
 ---
 name: dev-review
-description: Independently review code, tests and correctness on request or before pushing or opening a PR.
+description: Review code and tests on request or before push or PR.
 ---
 
 # Code Review
@@ -8,10 +8,6 @@ description: Independently review code, tests and correctness on request or befo
 Run risk-scaled, multi-perspective review. During validation of an authorized implementation, fix verified issues directly. For review-only requests, report findings without editing; the fix actions below apply only within an authorized implementation.
 
 This skill is the middle of `dev-check` → `dev-review` → `dev-sync`; its Proportionality Gate runs after `dev-sync`. Invoke workflow skills through the host's skill selector: `/dev-workflow:<name>` in Claude Code or `$dev-workflow:<name>` in Codex.
-
-## Repository Contract
-
-Follow the applicable repository and touched-directory instructions; read any missing from context and avoid rereading aliases of the same file. If both exist, follow both; the nearer-scoped file wins when they conflict. Find the repository's commands/checks, Review Inputs, and custom dev-workflow reviewers in whichever guidance file defines them.
 
 ## Choose the Review Target Once
 

@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Onboard a repository or validate workflow configuration, checks, reviewers and promotion policy in AGENTS.md or CLAUDE.md.
+description: Configure or validate repo workflow guidance.
 ---
 
 # Dev Workflow Setup

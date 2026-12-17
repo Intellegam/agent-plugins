@@ -1,6 +1,6 @@
 ---
 name: promote
-description: Prepare, open, merge, and verify GitHub branch-promotion PRs using repository-owned promotion policy. Use when the user asks to promote staging, dev, or a release branch to production or main; create, merge, or assess a promotion PR; or cut, deploy, or ship a release through a branch-promotion PR.
+description: Assess, open, merge or verify branch-promotion PRs, including shipping a release from staging or dev to production or main under repo policy.
 ---
 
 # Promote

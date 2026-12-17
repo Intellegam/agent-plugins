@@ -1,17 +1,9 @@
 ---
 name: dev-sync
-description: Sync or prune docs, guides, skills, docstrings and comments on request or after review before publication.
+description: Prune and sync prose after review or on request.
 ---
 
 # Prose Hygiene and Sync
-
-Review every prose surface the change touches — documentation, folder guides, skills and agent definitions, docstrings, and code comments. Delete what fails the keep test in the canonical contract, condense or move what lives in the wrong place, and fix what the change made false. Prose should shrink or stay flat unless the change needs more; apply clear findings.
-
-This skill follows `dev-check` → `dev-review` and precedes `dev-review`'s Proportionality Gate and commit/push/PR. Invoke workflow skills through `/dev-workflow:<name>` in Claude Code or `$dev-workflow:<name>` in Codex.
-
-## Repository Guidance
-
-Follow the applicable repository and touched-directory instructions; read any missing from context and avoid rereading aliases of the same file. If both exist, follow both; the nearer-scoped file wins when they conflict. Use the Review Inputs and custom workflow configuration from whichever file defines them.
 
 ## Scale to Risk
 
@@ -34,6 +26,8 @@ Launch the thin `dev-sync-reviewer` agent with the goal, complete target, and Re
 Use `spawn_agent` with a read-only/no-delegation task. Pass the resolved absolute sync-reference path, goal, exact target, changed and untracked paths, and Review Inputs. Let it inspect the shared checkout directly.
 
 If delegation is unavailable, perform the same contract directly and state the fallback.
+
+Apply clear findings within the requested scope.
 
 ## Recheck After Edits
 

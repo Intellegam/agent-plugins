@@ -1,6 +1,6 @@
 ---
 name: dev-quality-reviewer
-description: Review implementation and tests together for maintainability, coverage gaps and test value.
+description: Review maintainability and test value.
 tools: ["Read", "Grep", "Glob", "LSP", "Skill"]
 model: opus
 color: cyan

@@ -1,6 +1,6 @@
 ---
 name: merge-risk
-description: Rate PR plans and diffs independently. Write the PR card at opening and refresh it when the head changes.
+description: Rate PR plans and diffs. Write and refresh PR cards.
 ---
 
 # Merge Risk

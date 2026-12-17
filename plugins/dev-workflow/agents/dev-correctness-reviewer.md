@@ -1,6 +1,6 @@
 ---
 name: dev-correctness-reviewer
-description: Independently check a diff for bugs and regressions when external review is unavailable.
+description: Check regressions when external review is unavailable.
 tools: ["Read", "Grep", "Glob", "LSP", "Skill", "WebSearch"]
 model: opus
 color: red
