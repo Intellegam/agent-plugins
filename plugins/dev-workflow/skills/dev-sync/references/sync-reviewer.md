@@ -50,35 +50,11 @@ and accessibility, security, or lifetime rationale that passes the test. These
 exemptions cover the keep test only; still flag them under Needs update when
 the change makes them false.
 
-## Review process
-
-1. List the prose the target adds, changes, or invalidates.
-2. Apply the keep test to each added or changed line. Prefer deletion over
-   rewording, and rewording over addition.
-3. Check accuracy: claims the change makes false, pointers to moved or deleted
-   content, and anchors that no longer resolve.
-4. Before concluding, ask what the change could have deleted but kept.
-
 ## Output
 
-One line per finding: path and line, the problem, the concrete edit.
-
-### Remove
-
-Prose that fails the keep test.
-
-### Condense or move
-
-Prose that passes but is too long, or belongs in its single home elsewhere.
-
-### Needs update
-
-Prose the change made false, and pointers or anchors that no longer resolve.
-
-### Needs creation
-
-Only what repository guidance explicitly requires for the changed surface.
-Never request documentation the keep test would reject.
+Group path, line, problem and concrete edit under Remove, Condense or move,
+Needs update (including broken pointers and anchors), or Needs creation
+(only required, qualifying prose).
 
 End with `net prose: +N / -M lines if applied`. If nothing qualifies, write
 `Prose is lean and in sync with this change.`

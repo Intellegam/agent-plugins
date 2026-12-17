@@ -37,14 +37,21 @@ class SubAgentModelPolicyTests(unittest.TestCase):
                 self.assertEqual((skill_path.parent / reference).resolve(), policy_path)
 
     def test_coder_can_resolve_the_shared_implementation_rules(self):
-        coder = (DEV_WORKFLOW / "agents/dev-coder.md").read_text()
-        reference = re.search(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^`]+)", coder)
-        self.assertIsNotNone(reference)
-        workflow = (DEV_WORKFLOW / reference.group(1)).read_text()
-        start, stop = re.findall(r"`(#+ [^`]+)`", coder)
-        self.assertEqual((start, stop), ("### 2. Implement", "#### Delegation"))
-        lines = workflow.splitlines()
-        self.assertLess(lines.index(start), lines.index(stop))
+        reference = "references/implementation-bar.md"
+        self.assertTrue((DEV_WORKFLOW / reference).read_text().strip())
+        for path in ("agents/dev-coder.md", "hooks/dev-workflow.md"):
+            self.assertIn(reference, (DEV_WORKFLOW / path).read_text())
+
+        quality = DEV_WORKFLOW / "skills/dev-review/references/quality-reviewer.md"
+        link = "../../../" + reference
+        self.assertIn(f"`{link}`", quality.read_text())
+        self.assertEqual((quality.parent / link).resolve(), DEV_WORKFLOW / reference)
+
+    def test_catalog_descriptions_fit_session_budget(self):
+        for path in [*DEV_WORKFLOW.glob("agents/*.md"), *DEV_WORKFLOW.glob("skills/*/SKILL.md")]:
+            with self.subTest(path=path):
+                header = path.read_text().split("---", 2)[1]
+                self.assertRegex(header, r"(?m)^description: [^\n]{1,200}$(?!\n[ \t])")
 
     def test_configured_hooks_return_plain_session_and_json_subagent_context(self):
         hooks = json.loads((DEV_WORKFLOW / "hooks" / "hooks.json").read_text())["hooks"]

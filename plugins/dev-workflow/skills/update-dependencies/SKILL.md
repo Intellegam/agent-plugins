@@ -1,6 +1,6 @@
 ---
 name: update-dependencies
-description: Audit outdated packages, breaking changes and version constraints or prepare dependency upgrades across package managers.
+description: Audit or upgrade dependencies and assess breaking changes.
 ---
 
 # Update Dependencies
@@ -84,18 +84,6 @@ groups; never use broad checkout/restore globs. Whenever no verified safe
 procedure or required authorization exists, keep the domain in audit mode.
 
 ## 3. Map package-manager capabilities
-
-These are verified examples for lockfile-backed domains, not universal syntax:
-
-| Operation | UV | Bun |
-| --- | --- | --- |
-| Tool version | `uv --version` | `bun --version` |
-| Check declaration/lock agreement | `uv lock --check` | `bun install --frozen-lockfile --dry-run` |
-| Check installed environment | `uv sync --all-packages --all-groups --all-extras --check` | use repository guidance or report unavailable |
-| List outdated | `uv tree --outdated --frozen --universal --all-groups` | `bun outdated` outside workspaces; explicit `--filter` selectors in workspaces |
-| Update within ranges | `uv lock --upgrade-package <pkg>` | `bun update --cwd <owner-root> <pkg>` |
-| Cross a range deliberately | edit the declaration, then `uv lock --upgrade-package <pkg>` | `bun update --cwd <owner-root> --latest <pkg>`, or edit then `bun install --cwd <owner-root>` |
-| Synchronize | `uv sync --all-packages --all-groups --all-extras` | `bun install` |
 
 For a lockfile-backed PEP 723 script, use verified `--script <script>`
 equivalents for `uv lock --check`, `uv sync --check`,

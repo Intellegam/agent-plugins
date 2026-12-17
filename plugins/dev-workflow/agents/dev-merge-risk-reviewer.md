@@ -1,6 +1,6 @@
 ---
 name: dev-merge-risk-reviewer
-description: Rate a plan or diff for merge risk and identify drift from its baseline.
+description: Rate merge risk and drift on plans or diffs.
 tools: ["Read", "Grep", "Glob", "LSP"]
 model: opus
 color: orange

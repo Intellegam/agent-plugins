@@ -1,6 +1,6 @@
 ---
 name: dev-structural-lean-reviewer
-description: Review structure, then identify concrete cuts and reuse across code, tests and docs.
+description: Find simpler designs, reuse and deletions.
 tools: ["Read", "Grep", "Glob", "LSP"]
 model: opus
 color: yellow

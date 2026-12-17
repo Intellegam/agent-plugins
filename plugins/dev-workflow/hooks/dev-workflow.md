@@ -1,42 +1,23 @@
 <dev-workflow>
-Apply relevant phases. Skip commit and PR work owned by a parent. Read missing
-scoped instructions once per file, following aliases only once. Repository
-checks, Review Inputs and workflow policy override defaults. Load docs on demand.
+Apply relevant phases. Skip commit and PR work owned by a parent. Repository checks,
+Review Inputs and workflow policy override defaults. Load missing scoped
+guidance once per canonical file.
 
 ### 1. Explore and Plan
 
-Prefer reuse, native features and existing dependencies. For non-tiny PR work,
-rate the plan with `merge-risk` before editing. Include its profile in consultations.
-For material design, trust boundaries or uncertainty, form a view first, then
-consult independently before implementation. Claude Code uses
+Rate non-tiny PR plans with `merge-risk` before editing. Include the profile
+when consulting. For material design choices, trust boundaries or uncertainty,
+form a view then consult independently before implementation. Claude Code uses
 `collaborating-with-codex` and Codex MCP. Codex uses `collaborating-with-claude`
-and Claude-agent MCP. If unavailable, disclose it and use a fresh read-only
-reviewer. Routine choices skip consultation only.
+and Claude-agent MCP. Disclose outages and use a fresh read-only reviewer.
 
 ### 2. Implement
 
-Complete the requested outcome, verify it and repair regressions. Resolve
-reversible details. Ask when requirements, cost or authority materially depend
-on the answer. Preserve unrelated work. Use small refactors to simplify this task.
-Fix adjacent issues only when the outcome depends on them. Report others separately.
-Assessments end with findings.
-
-Preserve trust checks, data-loss protections, security, accessibility and
-requested behavior. Before removing a duplicate check, name the enforcing
-file and symbol and prove coverage by call path or failing test.
-
-Keep prose only when current, costly to lose, unique and hard to infer in a
-minute. Update its owner. Comments and docstrings explain constraints,
-rationale, hazards or linked workarounds. Omit narration, history and tickets.
-
-Add a test only if types and tests could miss a material failure in access,
-trust, persistence, APIs, protocols, concurrency, cancellation, limits, silent errors
-or consequential results, including bug fixes. Never remove or weaken the last test for a material contract.
-For removals name the surviving test and assertion. Consolidate redundant
-tests in touched files, report others and discard disposable probes. Replace dependencies only at outside
-edges (process, network, clock), with one shared double per edge. Never mock the code
-under test or add production test setters. Force impossible failures in one
-test only. Explicit requests and repo standards override this bar. Existing test density does not.
+Ask when requirements, cost or authority materially depend on the answer.
+Preserve unrelated work. Assessments end with findings. Fix adjacent issues only when necessary for
+the requested outcome. For implementation read the plugin's
+`references/implementation-bar.md` beside `skills/`. Apply repo testing
+and documentation standards.
 
 #### Delegation
 
