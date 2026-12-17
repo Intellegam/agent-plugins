@@ -5,22 +5,6 @@ description: Run repository checks after implementation and before committing, s
 
 # Pre-Commit Checks
 
-## Dev Workflow
-
-This skill is part of `dev-check` → `dev-review` → `dev-sync`. Invoke workflow skills through `/dev-workflow:<name>` in Claude Code or `$dev-workflow:<name>` in Codex.
-
-| Phase     | Purpose                          |
-| --------- | -------------------------------- |
-| **check** | Format, lint, types, tests       |
-| review    | Code quality, tests, correctness |
-| sync      | Documentation alignment          |
-
-Skills can be chained in one prompt or invoked sequentially through the host's skill selector.
-
----
-
-Run checks and fix change-caused failures within the authorized scope.
-
 Fix failures caused by the change and rerun affected checks. Reassess after repeated failed fixes; report unrelated failures or concrete blockers rather than looping without new evidence.
 
 ## The Contract
@@ -58,18 +42,14 @@ to hide a failure.
 
 Run the **Situational Checks** whose conditions match the change (at high-risk, run them when in doubt; at tiny, skip). Beyond the declared checks, think about what additional validation makes sense for what changed — e.g. exercising a changed CLI command, hitting a changed endpoint, or running a relevant validation skill.
 
-**Tip**: Check available skills — some are useful for testing and validation.
-
-Use judgment. Skip if tests already cover it, add others if the situation calls for it.
-
 ## Drift Guard
 
-The declared checks are the baseline, not a cage. Each run, glance at the repository's CI surfaces (workflow files and manifest tasks). If CI gates a check that repository guidance does not list:
+Check CI workflows and manifest tasks. If CI gates a check that repository guidance does not list:
 
 - **Run it** when it's clearly a safe local command (a lint/typecheck/test-style script)
 - **Flag it** when it's ambiguous, secrets-dependent, or CI-only
 
-Either way, report the declared checks as **stale** — visibly, before any commit/PR — and recommend updating the section (via `dev-workflow:dev-sync` or `dev-workflow:setup`). This is also open-ended in the other direction: think about what validation the change itself calls for, listed or not.
+Either way, report the declared checks as **stale** — visibly, before any commit/PR — and recommend updating the section (via `dev-workflow:dev-sync` or `dev-workflow:setup`).
 
 ## Output
 
