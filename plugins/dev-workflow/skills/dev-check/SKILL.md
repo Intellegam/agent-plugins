@@ -1,6 +1,6 @@
 ---
 name: dev-check
-description: Run repository checks after implementation and before committing, scaled to the changed behavior. Also use for requests to run checks, format or lint, run tests, or invoke a repository checker such as Ruff or the type checker.
+description: Run repository formatting, lint, type and test checks after implementation, before commit or on request.
 ---
 
 # Pre-Commit Checks

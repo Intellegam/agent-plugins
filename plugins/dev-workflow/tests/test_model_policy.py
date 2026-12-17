@@ -36,6 +36,16 @@ class SubAgentModelPolicyTests(unittest.TestCase):
                 self.assertIn(reference, content)
                 self.assertEqual((skill_path.parent / reference).resolve(), policy_path)
 
+    def test_coder_can_resolve_the_shared_implementation_rules(self):
+        coder = (DEV_WORKFLOW / "agents/dev-coder.md").read_text()
+        reference = re.search(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^`]+)", coder)
+        self.assertIsNotNone(reference)
+        workflow = (DEV_WORKFLOW / reference.group(1)).read_text()
+        start, stop = re.findall(r"`(#+ [^`]+)`", coder)
+        self.assertEqual((start, stop), ("### 2. Implement", "#### Delegation"))
+        lines = workflow.splitlines()
+        self.assertLess(lines.index(start), lines.index(stop))
+
     def test_configured_hooks_return_plain_session_and_json_subagent_context(self):
         hooks = json.loads((DEV_WORKFLOW / "hooks" / "hooks.json").read_text())["hooks"]
         env = {**os.environ, "CLAUDE_PLUGIN_ROOT": str(DEV_WORKFLOW)}

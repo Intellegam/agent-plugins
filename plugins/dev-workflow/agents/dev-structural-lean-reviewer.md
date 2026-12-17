@@ -1,6 +1,6 @@
 ---
 name: dev-structural-lean-reviewer
-description: Reviews structural simplicity first, then performs a mandatory lean pass for deletion, reuse, YAGNI, and smaller implementation. Covers code, docs, and tests. Provide minimal context (goal, constraints, scope with the diff) but NOT reasoning or justifications so the reviewer forms an independent opinion. Invoked by the dev-workflow:dev-review skill.
+description: Review structure, then identify concrete cuts and reuse across code, tests and docs.
 tools: ["Read", "Grep", "Glob", "LSP"]
 model: opus
 color: yellow
