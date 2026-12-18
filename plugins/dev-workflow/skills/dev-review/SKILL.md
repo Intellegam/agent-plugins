@@ -91,8 +91,9 @@ When the change will be published as a PR, run the `merge-risk` skill's diff
 mode on the same target once the initial panel's fixes are in, before the final
 gate; it does not count toward the panel. It is the one reviewer that receives
 the plan's baseline profile. Handle its drift list as that skill describes,
-inside this review loop. When its level calls for a bigger panel than the one
-that ran, with or without a plan, run the added slots before the final gate.
+inside this review loop. Work through its risk checklist even without drift.
+When its level calls for a bigger panel than the one that ran, with or without
+a plan, run the added slots before the final gate.
 
 ## Internal Reviewer Contracts
 
@@ -183,6 +184,9 @@ the review loop.
   trust-boundary or security code gets a bounded follow-up from the final-gate
   reviewer. When a cut changes behavior on an open PR, refresh its card under
   the `merge-risk` skill's Freshness rule.
+- **Design changes**: check the draft or open PR's `## Design changes` against
+  the final diff using `../../references/pr-card.md`. Flag missing decisions
+  and unsupported claims, including an inaccurate “None” line.
 - **Size**: record the final ledger. When test lines exceed source lines, or
   source or tests grew more than about 20% during review, explain each kind's
   size in one sentence and justify each test case the PR adds by the failure

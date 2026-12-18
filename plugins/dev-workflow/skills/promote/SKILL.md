@@ -87,6 +87,7 @@ Only continue when authorized and the decision is `PROCEED`.
 
 - Reuse an existing open PR for the exact head/base pair; make creation idempotent.
 - Use the documented title convention and explain themes, commit range, risk surfaces, gates, release semantics, and the deployment-verification boundary in the body.
+- Include `## Design changes` for the promotion diff before any file list. Use the writing rules in `../../references/pr-card.md` without adding the card.
 - Update an existing PR only when the user authorized PR preparation and the current body is stale or materially incomplete.
 - Monitor required GitHub checks read-only. A promotion PR wraps commits already reviewed on their original PRs, so do not create a Code Tour unless repository policy requires it or the user requests one.
 

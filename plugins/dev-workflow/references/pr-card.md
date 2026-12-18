@@ -26,8 +26,8 @@ written before dev-workflow 0.17.0).
 Everything after the end marker belongs to the repository's PR template or the
 detailed description and is never rewritten by card updates. The region is
 agent-managed: rewrite it whole on every update, and put human notes below
-it. On a refresh, carry over from the old card the ticked steps with the same
-timing and text, each drift item's Kept because reason while its Planned and
+it. On a refresh, carry over from the old card the checklist as described in
+To lower it, each drift item's Kept because reason while its Planned and
 Now are unchanged, the Size table's First review row, and the Linear block's
 `agent`; everything else comes from the new rating. When Freshness moves the
 card forward without one, keep the rating and recount Size, Touches, the footer
@@ -51,7 +51,7 @@ one, so bold goes inside it. A `---` line, with a blank line before and after
 it (without one GitHub turns the paragraph above into a heading), separates
 four parts: header and
 Why / What / How; visual and evidence; merge risk through the plan line;
-Size, Touches and footer. An empty part gets no line.
+Size, Design changes, Touches and footer. An empty part gets no line.
 
 1. **Header**: the level as a four-dot meter in a pill, then the priority in
    a pill when the PR's linked Linear issue has one, named as Linear names it
@@ -64,7 +64,7 @@ Size, Touches and footer. An empty part gets no line.
    Meters: `low` ●○○○ Low risk, `typical` ●●○○ Typical risk, `high` ●●●○
    High risk, `very_high` ●●●● Very high risk. Without a rating
    the first pill reads `Not rated`, Merge risk holds only the line that no
-   rating was produced, and parts 6, 7 and 9 to 11 are left out.
+   rating was produced, and parts 6, 7 and 10 to 12 are left out.
 2. **Why / What / How**: one paragraph each, led by a pill label and a blank
    line between them. Labels follow the PR's conventional-commit type: `fix` →
    Problem / Fix / How; `feat` → Need / Feature / How; any other type → Why /
@@ -113,9 +113,22 @@ Size, Touches and footer. An empty part gets no line.
    Below it, `<details><summary>Full reasons</summary>` holds the same table
    with `| | Check | Why |` and each row's `line`, rows that are not `ok`
    first.
-6. **To lower it** (when the rating's `lower` is not empty): a bold label,
-   then a task list, `- [ ] **Before merge:** ...` or
-   `- [ ] **After merge:** ...` per step.
+6. **To lower it**: under this bold label, show each `lower` step with its
+   timing. Tick completed steps with brief evidence. Leave a step unchecked
+   only when blocked and give the reason on the same line.
+
+   ```markdown
+   **To lower it**
+
+   - [x] **Before merge:** Run the migration tests. — All 12 passed locally.
+   - [ ] **Before merge:** Verify the preview. — Preview credentials unavailable.
+   - [ ] **After merge:** Check production logs. — Requires the deployed release.
+   ```
+
+   On refresh, match steps by timing and task text, excluding evidence and
+   blockers. Keep applicable steps and valid evidence even if a new rating
+   drops them. Recheck results invalidated by the diff. Omit the list only
+   when no steps remain.
 7. **Riskier than planned**: when the rating has drift, a
    `| Riskier than planned | Planned | Now | Kept because |` table whose first
    cell is the item (the check's name, `Overall level`, or the area's name),
@@ -141,40 +154,90 @@ Size, Touches and footer. An empty part gets no line.
 
    Growth above about 20% is bold; a kind with no first-review lines shows
    `–`. Without a first-review record, leave out its two rows.
-9. **Touches** under `#### Touches <sub>▰ = 100 lines</sub>`: one fold per
-   area, in the reviewer's order.
+9. **Design changes**: write this section from the PR diff, even without a
+   rating. Follow the writing rules below.
 
    ```markdown
-   <details><summary><code>▰▰▰▰▱▱▱▱▱▱</code> &nbsp;<kbd><b>apps/processing</b></kbd> &nbsp;👀</summary>
+   ## Design changes
 
-   <sub><code>+289 −65</code> lines in 7 files</sub>
+   <!-- One line per real design change. If there are none, write: "None. Extends the existing <X> pattern." -->
 
-   Recovery now replaces a never-claimed request only after the queue's timeout.
-
-   <sub><code>file_recovery.py</code>, <code>results.py</code> +5 more</sub>
-
-   </details>
+   - **<type>:** <what changed, in one sentence>. <Why it matters, in one sentence>.
+     Where: `path/to/file`
    ```
 
-   The writer counts lines with `git diff --numstat -z -M <base> <head>` (a
-   renamed file counts under its new path, a binary file as 0 lines) and
-   assigns every changed file to exactly one of the reviewer's areas. The bar
-   has ten cells, one filled per started 100 added plus deleted lines (at
-   least one, at most ten). An area with no changed lines (only binary files,
-   pure renames or empty files) has an empty bar, and its fold says
-   `<sub>No line changes in N files</sub>` in place of the count. A
-   meaningful area's name is bold inside its pill and followed by its icon; a
-   minor area has neither. The fold holds the line count, the area's `note`,
-   and its file names (the last path segment, in code spans, at most five,
-   then `+N more`).
-10. **Footer**: `<sub>Overview as of <code>` + the first 7 characters of the
-   start marker's `head` + `</code> · updated after every push</sub>`; leave it out
-   without a rating.
-11. The Linear block, only when the reviewer returned a valid rating.
+10. **Touches** under `#### Touches <sub>▰ = 100 lines</sub>`: one fold per
+    area, in the reviewer's order.
+
+    ```markdown
+    <details><summary><code>▰▰▰▰▱▱▱▱▱▱</code> &nbsp;<kbd><b>apps/processing</b></kbd> &nbsp;👀</summary>
+
+    <sub><code>+289 −65</code> lines in 7 files</sub>
+
+    Recovery now replaces a never-claimed request only after the queue's timeout.
+
+    <sub><code>file_recovery.py</code>, <code>results.py</code> +5 more</sub>
+
+    </details>
+    ```
+
+    The writer counts lines with `git diff --numstat -z -M <base> <head>` (a
+    renamed file counts under its new path, a binary file as 0 lines) and
+    assigns every changed file to exactly one of the reviewer's areas. The bar
+    has ten cells, one filled per started 100 added plus deleted lines (at
+    least one, at most ten). An area with no changed lines (only binary files,
+    pure renames or empty files) has an empty bar, and its fold says
+    `<sub>No line changes in N files</sub>` in place of the count. A
+    meaningful area's name is bold inside its pill and followed by its icon; a
+    minor area has neither. The fold holds the line count, the area's `note`,
+    and its file names (the last path segment, in code spans, at most five,
+    then `+N more`).
+11. **Footer**: `<sub>Overview as of <code>` + the first 7 characters of the
+    start marker's `head` + `</code> · updated after every push</sub>`; leave it out
+    without a rating.
+12. The Linear block, only when the reviewer returned a valid rating.
 
 Escape `|` as `\|` inside table cells, and `"` as `#quot;` inside Mermaid
 labels. Every `<details>` fold has a blank line after `</summary>` and before
 `</details>`, or GitHub shows its markdown as plain text.
+
+## Writing Design Changes
+
+Use only these types:
+
+- new concept or mechanism
+- new trust boundary or external input
+- new or changed data model
+- changed public contract (API, MCP, events)
+- new dependency or service
+- new background job or cron
+- changed default behavior
+- removed functionality
+
+1. Read the diff. Ignore renames, moves, formatting, tests and generated files
+   such as Drizzle snapshots.
+2. Ask “Did I decide something someone else would need to agree with?”
+   Only those decisions count.
+3. If the PR only follows an existing pattern, write
+   `None. Extends the existing <X> pattern.` Name the pattern in place of `<X>`.
+4. Use plain English. Give each item one sentence for the change and one for
+   why it matters. List at most five items. If there are more, say the PR is
+   probably too big and group related decisions without dropping any.
+5. Disclose even small changes to defaults or cron schedules.
+6. Check the section against the diff. A bot will do the same and escalate
+   missing items.
+
+```markdown
+## Design changes
+
+- **new background job or cron:** A catch-up audit runs at :15, :30 and :45 every hour. It catches owners missed after pipeline switches at a small cost in DB load.
+  Where: `vercel.json`, audit catch-up route
+- **changed default behavior:** The health check no longer reports "unknown" while owners are overdue. Operators can now see the overdue status.
+  Where: health check route
+```
+
+Bounded DB waits and a guard against duplicate cron runs are implementation
+details in this example. Leave them out.
 
 ## Linear Block
 
