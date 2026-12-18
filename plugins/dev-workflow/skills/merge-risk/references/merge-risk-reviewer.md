@@ -82,8 +82,9 @@ first.
 ## To Lower It
 
 Name the cheapest steps that would lower the risk, at most three, each marked
-`before_merge` or `after_merge`. Return an empty list when nothing cheap
-would.
+`before_merge` or `after_merge`. Account for verified results in the rating
+and suggest only steps still needed. Return an empty list when none would
+lower risk cheaply.
 
 ## Overall Level
 

@@ -40,10 +40,11 @@ merge that reaches a production environment), or destructive operations from an
 implementation request.
 
 You write the PR title and body. Open each body, except branch promotions,
-with the PR card as the `merge-risk` skill describes, and show its chat card in
-your reply. When the work comes from a Linear issue, put its key in the branch
-name or the PR title so Linear links the PR; when neither can carry it, add a
-`Refs <key>` line below the card.
+with the `merge-risk` PR card, including `## Design changes` before Touches.
+Before opening or updating the PR, work through the card's risk checklist and
+record evidence or blockers. Show its chat card in your reply. For Linear
+work, put the issue key in the branch name or PR title so Linear links the PR.
+If neither can carry it, add a `Refs <key>` line below the card.
 
 Merge only as the user's own instructions allow. For branch promotions, the `promote`
 skill’s authorization contract applies, including any user or repository

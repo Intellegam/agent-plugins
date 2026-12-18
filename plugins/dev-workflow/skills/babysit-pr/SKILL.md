@@ -107,7 +107,7 @@ Every event except `pr-closed` re-enters this step: re-arm first, then fetch and
 triage. On `pr-closed`, stop the waiter and report the final state.
 
 When the PR body has a PR card, refresh it on each pass as the `merge-risk`
-skill's Refresh step describes.
+skill's Refresh step describes, including newly unblocked risk checks.
 
 ### 2. Verify and classify findings
 

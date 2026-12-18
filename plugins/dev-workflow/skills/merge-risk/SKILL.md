@@ -45,7 +45,7 @@ task context, across compaction and handoff, until the PR closes.
 
 Give the reviewer the same complete target the review panel gets, diffed
 against the merge base, with the baseline; nothing needs to be committed yet.
-Act only on its drift list, within the review budget: lower a drifted item, or
+Handle drift within the review budget: lower a drifted item, or
 keep it with a one-line reason for the card's drift table. A better design can
 justify more risk.
 
@@ -64,9 +64,26 @@ Only the reviewer sets verdicts; never edit its rows to look better.
 
 The main agent writes the PR title and body, card included, from the spec at
 `../../references/pr-card.md`; the reviewer supplies only the rating. Write the
-card when opening the PR.
+card when opening the PR. On creation and refresh, check `## Design changes`
+against the full PR diff and put it immediately before Touches. Include it
+even on an unrated card without Touches.
 
-Freshness: before writing or refreshing the card, compare the assessed `head`
+### Risk checklist
+
+Before opening or updating the PR, work through every `lower` step and any
+outstanding steps on the existing card, even without drift. Attempt everything
+reasonably possible within your authority. Respect after-merge timing. Record
+what ran and passed, or the specific blocker, as the card spec shows. A failed
+check stays open with the failure until fixed and verified.
+
+If completed steps materially lower risk, give the new evidence to a fresh
+diff reviewer before publishing. Use its rating throughout the card and Linear
+block. Work through any new steps too. Reuse valid evidence and never request
+another rating for the same results.
+
+### Freshness
+
+Before writing or refreshing the card, compare the assessed `head`
 and `base` (recorded in the card's start marker) with the PR's head and merge
 base. A new merge base from retargeting
 or a base merge that changes the diff needs a new rating. If any commit since
@@ -85,10 +102,12 @@ replacement on the new body.
 
 While babysitting, check the card's freshness against the PR head on every
 pass, whoever pushed, and rewrite the card when it is stale, unrated, or CI
-failed on its head as Freshness describes. Whatever the trigger, make at most
-one rating attempt per PR head and merge base (plus the one CI re-rating), noted in task
-context. Rate the PR's head commit (fetch it
-when it is not local) without changing the checkout, with the baseline from
-task context. Without that baseline (a new session, or work that skipped plan
+failed on its head as Freshness describes. Revisit blocked steps when their
+prerequisites change and update the checklist even on the same head. Record
+one rating attempt per head and merge base in task context, except for the
+one CI re-rating and new material checklist evidence above.
+Rate the PR's head commit (fetch it when it is not local) without changing
+the checkout, with the baseline from task context.
+Without that baseline (a new session, or work that skipped plan
 mode), rate without one. Drift found here is reported on the
 card, not fixed in a new loop, unless the user asks.
