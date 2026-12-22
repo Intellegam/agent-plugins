@@ -40,7 +40,7 @@ Ignore documentation (agent instructions such as skills, hooks and prompts defin
 
 - **[P0]** release- or operations-blocking universal issue
 - **[P1]** urgent issue to address before merge
-- **[P2]** normal actionable defect
+- **[P2]** normal actionable defect; name the concrete input or state that fails and how you proved it, or say that it is unproven
 - **[P3]** low-priority improvement
 
 ## Output

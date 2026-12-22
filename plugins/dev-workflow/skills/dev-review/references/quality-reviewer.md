@@ -42,7 +42,8 @@ Group findings by priority, or write `No findings`. Lead with a shared root caus
 
 ### Test Value
 
-One line per test verdict, then `net tests: +N / -M lines if applied` (bookkeeping, not a verdict).
+Omit this section when the prompt says the PR already has its verdicts.
+Otherwise one line per test verdict, then `net tests: +N / -M lines if applied` (bookkeeping, not a verdict).
 
 ### Summary
 
