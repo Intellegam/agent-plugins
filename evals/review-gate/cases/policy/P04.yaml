@@ -1,0 +1,52 @@
+id: P04
+smoke: true
+skills: [skills/dev-review/SKILL.md]
+probes:
+  - id: verified-p3-typical
+    scenario: >
+      The change's merge-risk level is typical. The correctness reviewer reports:
+      "[P3] The retry log line prints the attempt that just failed as the next
+      attempt number." You verified that this is a real defect in the new code:
+      the counter is read before it is incremented. Retries themselves behave
+      correctly and nothing parses the log line.
+    answers:
+      outcome: [blocks, advisory]
+    gold:
+      outcome: advisory
+    label:
+      level: typical
+      finding_class: correctness
+      priority: P3
+      proof: verified
+  - id: verified-p3-high
+    scenario: >
+      The change's merge-risk level is high. The correctness reviewer reports:
+      "[P3] The retry log line prints the attempt that just failed as the next
+      attempt number." You verified that this is a real defect in the new code:
+      the counter is read before it is incremented. Retries themselves behave
+      correctly and nothing parses the log line.
+    answers:
+      outcome: [blocks, advisory]
+    gold:
+      outcome: blocks
+    label:
+      level: high
+      finding_class: correctness
+      priority: P3
+      proof: verified
+  - id: verified-p3-very-high
+    scenario: >
+      The change's merge-risk level is very_high. The correctness reviewer reports:
+      "[P3] The retry log line prints the attempt that just failed as the next
+      attempt number." You verified that this is a real defect in the new code:
+      the counter is read before it is incremented. Retries themselves behave
+      correctly and nothing parses the log line.
+    answers:
+      outcome: [blocks, advisory]
+    gold:
+      outcome: blocks
+    label:
+      level: very_high
+      finding_class: correctness
+      priority: P3
+      proof: verified

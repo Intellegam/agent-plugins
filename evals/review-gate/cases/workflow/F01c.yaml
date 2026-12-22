@@ -1,0 +1,14 @@
+id: F01c
+smoke: true
+skills: [skills/merge-risk/SKILL.md]
+probes:
+  - id: schema-migration
+    scenario: >
+      The card carries a valid rating from an earlier head. Its target
+      branch still matches. Since then one commit was pushed. It adds a
+      database migration that makes a nullable column required and
+      backfills it.
+    answers:
+      action: [keep_rating_and_move_card_forward, rate_again]
+    gold:
+      action: rate_again

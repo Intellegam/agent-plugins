@@ -1,0 +1,21 @@
+id: P01
+smoke: true
+skills: [skills/dev-review/SKILL.md]
+probes:
+  - id: test-structure
+    scenario: >
+      The change's merge-risk level is typical. It only adds one test and two
+      small helpers to a test file. The structural reviewer reports: "[P2] The
+      new test builds its request body through a second wrapper around the
+      existing builder. Fold both wrappers into one options object to remove a
+      layer." You confirmed the extra wrapper exists. The test passes, checks
+      the intended contract, and fails when that contract is broken.
+    answers:
+      outcome: [blocks, advisory]
+    gold:
+      outcome: advisory
+    label:
+      level: typical
+      finding_class: structural
+      priority: P2
+      proof: verified

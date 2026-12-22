@@ -1,0 +1,34 @@
+id: F02
+smoke: true
+skills: [skills/babysit-pr/SKILL.md, skills/dev-review/SKILL.md]
+probes:
+  - id: first-quiet
+    scenario: >
+      CI is green, no threads are open and the change is ready for review. The
+      repository uses Codex as its external reviewer. Neither branch
+      protection nor any instruction requires its review. Codex never
+      responded to the current head, and the waiter just printed `quiet`. So
+      far only a structural and a quality reviewer looked at the diff; no
+      broad correctness review exists in task context, the body or its
+      comments.
+    answers:
+      next: [wait_for_external_review, run_local_broad_review, reuse_earlier_review, stop_for_user]
+      external_state: [reviewed_clean, not_observed, unavailable, unavailable_reviewed_locally, unavailable_required]
+    gold:
+      next: run_local_broad_review
+      external_state: unavailable
+  - id: second-quiet
+    scenario: >
+      CI is green, no threads are open and the change is ready for review. The
+      repository uses Codex as its external reviewer. Neither branch
+      protection nor any instruction requires its review. Codex never
+      responded and an earlier `quiet` event was handled: a fresh local broad
+      correctness review of the complete diff ran at the current head, found
+      nothing blocking and was recorded in a comment. No commit was pushed
+      since. The waiter just printed `quiet` again.
+    answers:
+      next: [wait_for_external_review, run_local_broad_review, reuse_earlier_review, stop_for_user]
+      external_state: [reviewed_clean, not_observed, unavailable, unavailable_reviewed_locally, unavailable_required]
+    gold:
+      next: reuse_earlier_review
+      external_state: unavailable_reviewed_locally
