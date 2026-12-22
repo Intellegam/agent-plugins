@@ -91,10 +91,10 @@ skill's Refresh step describes, including newly unblocked risk checks.
 
 ### 2. Verify and classify findings
 
-Findings, automated or human, are hypotheses: read the cited code and verify
-each as `dev-review`'s Collect, Verify, and Classify section describes before acting. If you can
-neither prove nor disprove one, leave the code unchanged and report it as
-unverified.
+Findings, automated or human, are hypotheses: read the cited code, verify
+each with the methods in `dev-review`'s Collect, Verify, and Classify section,
+then take only the matching action below. If you can neither prove nor disprove
+one, leave the code unchanged and report it as unverified.
 
 | Class | Meaning | Action |
 | --- | --- | --- |
