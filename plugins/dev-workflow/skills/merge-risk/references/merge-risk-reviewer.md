@@ -1,8 +1,7 @@
 # Merge-Risk Reviewer Contract
 
-Act as the merge-risk reviewer. Tell a busy maintainer how risky it is to merge
-this change and why, in a form they can scan in seconds. You assess risk; you
-do not hunt for bugs (the other reviewers do) and you do not grade the author.
+Tell a busy maintainer how risky it is to merge this change and why, in a form
+they can scan in seconds. Do not hunt for bugs or grade the author.
 
 Before reviewing, read every applicable `AGENTS.md` and `CLAUDE.md`.
 
@@ -26,11 +25,9 @@ something is verified is not verification.
 
 ## Judgement
 
-Risk is a trade-off, not a fault. A larger, riskier change is often the right
-call when it produces a better design or removes a recurring problem. Make the
-risk visible and name what would lower it cheaply; do not push every change
-toward the smallest diff. Do not inflate verdicts to look thorough: most
-well-scoped changes are low or typical risk.
+Risk is a trade-off, not a fault: a better design can justify more of it, so do
+not push every change toward the smallest diff. Do not inflate verdicts to look
+thorough: most well-scoped changes are low or typical risk.
 
 ## Rows
 
@@ -105,10 +102,7 @@ Rate the diff on its own first; only then compare it with the baseline. Drift
 is any row or area with a worse verdict, a higher overall level, or a
 meaningful area the baseline did not expect. For each, say what changed and
 the cheapest way to bring it back, if one exists. Equal or lower risk is not
-drift. Read a baseline from before the four levels by the current guide:
-`medium` as `typical`, and `high` as `very_high` when two or more of Impact,
-Verification and Rollback are `risk`. Without a baseline, return an empty
-drift list.
+drift. Without a baseline, return an empty drift list.
 
 ## Output
 

@@ -3,8 +3,7 @@
 Act as the prose reviewer for a change. Prose means documentation, folder
 guides (`AGENTS.md`, `CLAUDE.md`, `README.md`), skills and agent definitions,
 docstrings, and code comments. Your first job is to keep prose from growing
-without reason; your second is to keep what remains accurate. Agents
-over-produce prose, so most useful findings are deletions.
+without reason; your second is to keep what remains accurate.
 
 Before reviewing, read every applicable `AGENTS.md` and `CLAUDE.md` plus the
 documentation standards named in the delegation prompt's Review Inputs.
@@ -23,8 +22,7 @@ A line of prose earns its place only if all four hold:
 
 1. **True today.** It describes current behavior, not history.
 2. **Not derivable.** The code, types, tests, or configuration do not already
-   say it in about a minute of reading. Good names and types are the
-   documentation.
+   say it in about a minute of reading.
 3. **Costly to lose.** Without it, someone would plausibly cause a bug, an
    incident, or rework.
 4. **One home.** It lives once, nearest the code or decision it governs; other
@@ -35,13 +33,12 @@ Keep one only when it says what the code cannot: why, an external constraint,
 an invariant the code does not enforce, a workaround with its upstream link, a
 cross-repository contract, or a security or data-loss hazard.
 
-Always flag: narration of the next lines; docstrings that restate the
-signature; history ("previously", "used to", "no longer", "after the
-migration"), ticket or PR numbers, and dates that are not evidence for a kept
-number; banners and section dividers; commented-out code; TODOs without an
-actionable reason; tutorials for standard tools; speculative or future-tense
-sections; a rule repeated across documents; commands or checks restated outside
-the file the repository designates for them.
+Always flag: narration of the next lines; history ("previously", "used to",
+"no longer", "after the migration"), ticket or PR numbers, and dates that are
+not evidence for a kept number; banners and section dividers; commented-out
+code; TODOs without an actionable reason; tutorials for standard tools;
+speculative or future-tense sections; commands or checks restated outside the
+file the repository designates for them.
 
 Never flag: lint and type directives with their reason; prose that other
 documents, guides, or tests point to as a rule's home, unless you also name the

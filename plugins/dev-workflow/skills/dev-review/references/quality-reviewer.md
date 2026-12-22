@@ -15,16 +15,11 @@ coverage for deletions) and whether doubles bypass the boundary under test.
 
 ## Finding Bar
 
-Flag an issue only when all are true:
-
-1. It meaningfully affects readability, maintainability, confidence, or development velocity.
-2. The author would likely act on it.
-3. It is discrete and actionable.
-4. It is not clearly an intentional style choice.
+Flag an issue only when it meaningfully affects readability, maintainability,
+confidence or development velocity, is discrete and actionable, is something the
+author would likely act on, and is not clearly an intentional style choice.
 
 Focus on issues introduced by the change and significant issues in files already being modified. Ignore random unrelated problems and documentation prose.
-
-If nothing qualifies, report no findings rather than manufacturing subjective feedback.
 
 ## Priorities and Output
 
@@ -34,8 +29,6 @@ If nothing qualifies, report no findings rather than manufacturing subjective fe
 
 Write each finding as `[P#] file:line` plus one short paragraph explaining the issue and impact, followed by the comparison bar's three lines.
 
-Return:
-
 ### Findings
 
 Group findings by priority, or write `No findings`. Lead with a shared root cause when applicable.
@@ -44,7 +37,3 @@ Group findings by priority, or write `No findings`. Lead with a shared root caus
 
 Omit this section when the prompt says the PR already has its verdicts.
 Otherwise one line per test verdict, then `net tests: +N / -M lines if applied` (bookkeeping, not a verdict).
-
-### Summary
-
-Briefly assess overall quality and note useful positive patterns.
