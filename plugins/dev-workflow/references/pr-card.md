@@ -12,15 +12,15 @@ card.
 The card sits between two markers at the very top of the body:
 
 ```markdown
-<!-- pr-card:start head=<head SHA> base=<merge-base SHA> -->
+<!-- pr-card:start head=<head SHA> base=<merge-base SHA> target=<base branch> -->
 ...card, then the Linear block...
 <!-- pr-card:end -->
 ```
 
 `head` and `base` are the full SHAs of the commit the card describes (the
 assessed commit, or the commit the `merge-risk` skill's Freshness rule moved it
-to) and its merge base. A card is stale when its `head` is not the PR's head or
-its `base` is not the PR's merge base, or when its marker has neither (a card
+to) and its merge base; `target` is the PR's base branch. A card is stale when
+one of them no longer matches the PR, or when its marker has no SHAs (a card
 written before dev-workflow 0.17.0).
 
 Everything after the end marker belongs to the repository's PR template or the
@@ -30,8 +30,10 @@ it. On a refresh, carry over from the old card the checklist as described in
 To lower it, each drift item's Kept because reason while its Planned and
 Now are unchanged, the Size table's First review row, and the Linear block's
 `agent`; everything else comes from the new rating. When Freshness moves the
-card forward without one, keep the rating and recount Size, Touches, the footer
-and the Linear `sha` for the new head.
+card forward without one, keep the rating, recheck Design changes, and recount
+Size, Touches, the footer and the Linear `sha` for the new head. A changed file
+outside the rating's areas gets its own area without a verdict, shown like a
+minor one.
 A body with more than one region is
 invalid.
 
@@ -135,8 +137,8 @@ Size, Design changes, Touches and footer. An empty part gets no line.
    a colon and its `what`, with icons for verdicts, level names for the
    level, `minor` or `–` for an area the baseline listed as minor or did not
    list. The last cell holds the implementer's one-line reason for keeping
-   it, or `open` while the drift is neither lowered nor explained. Without
-   drift, one line:
+   it, `lowered:` and how once that is done, or `open` while the drift is
+   neither lowered nor explained. Without drift, one line:
    `<sub>Matches the planned risk profile.</sub>`, or
    `<sub>No plan baseline for this rating.</sub>` when it was rated without
    one.

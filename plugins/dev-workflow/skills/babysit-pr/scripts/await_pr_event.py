@@ -26,7 +26,7 @@ exactly one terminal event:
   status changed
 - ``pr-closed`` — the PR was merged or closed; stop babysitting
 - ``quiet`` — nothing happened for --quiet-after seconds (default 1800);
-  the PR looks settled, assess for merge
+  reassess, silence is not approval
 
 Intermediate successful completions while sibling checks remain pending do not
 fire. New failures, pending-to-concluded transitions, and newly appeared

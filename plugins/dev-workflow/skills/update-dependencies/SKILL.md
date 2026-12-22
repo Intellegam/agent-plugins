@@ -215,8 +215,8 @@ required migration/formatting changes; report unrelated findings unless
 separately authorized. Before a permitted validation write outside a checkpoint,
 verify it is clean and extend the checkpoint.
 
-Continue through `dev-review`, then invoke the canonical `dev-sync` reviewer
-directly in read-only mode, including for tiny diffs. If review or validation
+Continue through `dev-review`, then run `dev-sync` without editing,
+including for tiny diffs. If review or validation
 changes files after the last `dev-check`, rerun all Required and newly
 applicable Situational Checks before creating commits. Report sync drift under
 the same authorization boundary.

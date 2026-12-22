@@ -64,34 +64,35 @@ Reuse the tier chosen by `dev-check`; otherwise choose it now.
 
 The main agent chooses specialist focus from structural simplicity plus lean cleanup, quality/tests, applicable repository-specific reviewers, existing-pattern reuse, external API verification, observability, security, or other change-specific risks. Always include a broad/unscoped review, except for that prose-only tiny case. Focus directs attention; it never partitions files. Every reviewer examines the complete target.
 
-Prioritize an applicable repository-specific reviewer when its declared trigger matches. For high-risk work, include both structural-and-lean and quality unless a stronger repository-specific risk displaces one; fill remaining slots with independent focused reviews. Whenever the target adds, changes, or removes tests, or changes a material contract without touching tests, include the quality reviewer at every tier for its test-value verdicts; it cannot be displaced then.
+Prioritize an applicable repository-specific reviewer when its declared trigger matches. For high-risk work, include both structural-and-lean and quality unless a stronger repository-specific risk displaces one; fill remaining slots with independent focused reviews. Whenever the target adds, changes, or removes tests, or changes a material contract without touching tests, include the quality reviewer at every tier for its test-value verdicts (see Test-Value Verdicts); it cannot be displaced then. Once the PR has its verdicts, tests alone no longer require this reviewer.
 
 ### Let the merge-risk level set the budget
 
-When the work has a merge-risk level (the plan baseline, or the diff rating
-once it exists), it sets the review budget in place of the tier; the tier still
-sets `dev-check`'s scope. More rounds buy safety where a mistake is costly, not
-polish.
+When the work has a merge-risk level (a high-risk plan's baseline, or the diff
+rating once it exists), it sets the review budget in place of the tier; the tier
+still sets `dev-check`'s scope. Until there is a level, the tier stands in for
+it: tiny is low, normal is typical, high-risk is high. More rounds buy safety
+where a mistake is costly, not polish.
 
 | Level | Panel | Fresh final gates |
 | --- | --- | --- |
-| **low** | tiny | at most one, only when a fix changed behavior |
-| **typical** | normal, at its low end | at most one, only when review produced fixes |
+| **low** | tiny | at most one, only when a blocking fix changed behavior |
+| **typical** | normal, at its low end | at most one, only when review produced blocking fixes |
 | **high**, **very_high** | high-risk | at least one, at most two |
 
 Work that `dev-check` rated high-risk for auth, data migrations or public APIs
-keeps the high-risk panel whatever its level. On low and typical work, report
-P3 and style notes instead of fixing them. When the diff rating's budget is
+keeps the high-risk panel whatever its level. When the diff rating's budget is
 bigger than the one that ran, the remaining rounds follow it (see Merge Risk);
 reviewers that already ran are not repeated.
 
 ## Merge Risk
 
 When the change will be published as a PR, run the `merge-risk` skill's diff
-mode on the same target once the initial panel's fixes are in, before the final
-gate; it does not count toward the panel. It is the one reviewer that receives
-the plan's baseline profile. Handle its drift list as that skill describes,
-inside this review loop. Work through its risk checklist even without drift.
+mode on the same target after the initial panel's fixes are in, before the final
+gate; it does not count toward the panel. When the PR already has a rating, that
+skill's Freshness rule decides whether to rate again. It is the one reviewer
+that receives the plan's baseline profile, when there is one. Handle its drift
+list as that skill describes, inside this review loop. Work through its risk checklist even without drift.
 When its level calls for a bigger panel than the one that ran, with or without
 a plan, run the added slots before the final gate.
 
@@ -139,11 +140,37 @@ Reviewer findings are hypotheses. Before fixing a behavioral claim, prove or dis
 | --- | --- | --- |
 | **already-addressed** | Existing code/test already covers it | Note and skip |
 | **false-alarm** | Claim does not match verified behavior | Skip |
-| **real-fix** | Defect | Fix directly; add a regression test only when it passes the repository's testing standards, or the workflow's test bar when it declares none |
+| **real-fix** | Defect that blocks under the bar below | Fix directly; add a regression test only when it passes the repository's testing standards, or the workflow's test bar when it declares none |
 | **accepted-limit** | Real defect whose fix the comparison bar does not require | Leave the code; report the limit and the remedy's cost |
-| **optional** | Subjective trade-off, no defect | Leave the code; report it as optional |
+| **optional** | Advisory under the bar below, or a subjective trade-off | Leave the code; report it as optional |
 
 Verify `beyond-parity` tags and sibling and cost claims like any other claim.
+
+### Blocking Bar
+
+The merge-risk level decides which verified findings block the PR.
+
+- **low, typical**: P0 and P1 correctness or security findings, and a P2 only
+  with a concrete input or state proven to fail by a test, a reproducer or a
+  traced path. Quality and structural findings are advisory at any priority;
+  one that proves such a failure is judged as a correctness finding.
+- **high**, **very_high**: every verified defect.
+
+Everything else is advisory: it needs no fix, final gate or user decision. When
+the diff rating comes back higher than assumed, judge the advisory findings
+again under its bar.
+
+### Test-Value Verdicts
+
+Get the quality contract's test-value verdicts at most once per PR and keep
+them in task context. Once the PR is open, note the verdicts and any
+question asked below its card, so a new session reuses them. Act on them
+yourself. Later passes reuse them, and tests
+changed since get a self-check against the same contract. Where repository
+guidance, such as a `writing-tests` skill, requires the user to decide about
+tests, put every open test decision into one question per PR. Apply the answer
+to the rest of the PR; without one, keep the tests as they are, report the open
+decision and do not ask again.
 
 ## Root-Cause Reflection
 
@@ -154,10 +181,10 @@ Before fixing and before further review, inspect findings as a set. If several c
 Do not rerun the full panel after every fix.
 
 1. Send a bounded follow-up to the reviewer that found a fixed issue and ask it to verify only the affected changed files plus its prior finding. In Codex, use `followup_task` when available.
-2. After all fixes, run a **fresh broad correctness review** of the complete updated target when the budget above calls for one. Without a merge-risk level: always for high-risk work; for tiny/normal work, when review produced fixes.
+2. After all fixes, run a **fresh broad correctness review** of the complete updated target when the budget above calls for one.
 3. On Claude Code, use a fresh `codex-review` session for the final gate, falling back explicitly to `dev-correctness-reviewer` when Codex MCP is unavailable.
 4. On Codex, use a fresh sub-agent with `$review-agent`.
-5. Allow at most the budget's fresh final gates after the initial panel, or **two** without a merge-risk level; targeted follow-ups do not count toward this ceiling. Stop earlier when a final review has no actionable findings. A result containing only P3/style suggestions ends the loop and is reported as optional. If the last allowed gate still has actionable findings, or its fixes would need another gate, stop and present the residual findings and root-cause concern to the user.
+5. Allow at most the budget's fresh final gates after the initial panel; targeted follow-ups do not count toward this ceiling. Stop earlier when a final review has no blocking findings; its advisory findings are reported as optional. If the last allowed gate still has blocking findings, or its fixes would need another gate, stop and present the residual findings and root-cause concern to the user.
 
 ## Report and Continue
 
@@ -175,10 +202,9 @@ the review loop.
   describe, for a stack's combined diff, attributing each finding to its PR,
   and for a non-tiny PR whose source or tests grew more than about 20% during
   review.
-- **Test value**: when the final diff adds, changes or removes tests, get the
-  quality contract's test-value verdicts on it, by a bounded follow-up to the
-  panel's quality reviewer or a fresh one when none ran. Fill a missed-risk gap
-  only under the `real-fix` test rule above.
+- **Test value**: when the final diff adds, changes or removes tests, apply
+  Test-Value Verdicts, getting them now if no reviewer gave them. Fill a
+  missed-risk gap only under the `real-fix` test rule above.
 - **Act**: cut each concrete excess or justify keeping it in one line, fix
   prose the cuts make false, and rerun the checks the cuts affect. A cut to
   trust-boundary or security code gets a bounded follow-up from the final-gate

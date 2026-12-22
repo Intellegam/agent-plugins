@@ -5,13 +5,12 @@ description: Rate PR plans and diffs. Write and refresh PR cards.
 
 # Merge Risk
 
-An independent reviewer rates merge risk twice: once on the plan, before code
-exists, and once on the diff. The first rating becomes the baseline; the second
-shows whether the work got riskier than planned. The result opens the PR body as
-the PR card.
+An independent reviewer rates each PR's diff once; the result opens the PR body
+as the PR card. High-risk work is also rated on the plan, before code exists;
+that baseline shows whether the work got riskier than planned.
 
 Use it for every PR except branch promotions, which carry already-reviewed
-work. Tiny changes skip plan mode but still get a diff rating and a card.
+work.
 
 ## Reviewer
 
@@ -34,9 +33,9 @@ you, never stored as data in the PR.
 
 ## 1. Plan Mode
 
-After drafting a plan and before implementing, run the reviewer in plan mode
-with the plan text. This rating is separate from the optional plan
-consultation; skip it when a parent agent owns the PR. Weigh any safer approach
+Only for work in `dev-check`'s high-risk tier: after drafting a plan and before
+implementing, run the reviewer in plan mode with the plan text. This rating is
+separate from the optional plan consultation; skip it when a parent agent owns the PR. Weigh any safer approach
 it names where that costs little, and include its profile in any plan
 consultation. The profile you implement against is the baseline; keep it in
 task context, across compaction and handoff, until the PR closes.
@@ -44,14 +43,15 @@ task context, across compaction and handoff, until the PR closes.
 ## 2. Diff Mode
 
 Give the reviewer the same complete target the review panel gets, diffed
-against the merge base, with the baseline; nothing needs to be committed yet.
-Handle drift within the review budget: lower a drifted item, or
-keep it with a one-line reason for the card's drift table. A better design can
+against the merge base, with the baseline when there is one; nothing needs to be
+committed yet. Finish the checks you can run first and include their results.
+Handle drift within the review budget: lower a drifted item, or keep it, with
+one line for the card's drift table either way. A better design can
 justify more risk.
 
 The card names commits. When the change is committed, record that commit as
-`head` and the merge base as `base` if the committed diff equals the rated one
-or differs only as Freshness below allows; otherwise rate again.
+`head`, the merge base as `base` and the base branch as `target`, unless the
+committed diff adds a material change as Freshness below defines; then rate again.
 
 If the reviewer cannot run or returns invalid output, write the card unrated as
 the spec describes and say in its Merge risk section that no rating was
@@ -76,23 +76,25 @@ reasonably possible within your authority. Respect after-merge timing. Record
 what ran and passed, or the specific blocker, as the card spec shows. A failed
 check stays open with the failure until fixed and verified.
 
-If completed steps materially lower risk, give the new evidence to a fresh
-diff reviewer before publishing. Use its rating throughout the card and Linear
-block. Work through any new steps too. Reuse valid evidence and never request
-another rating for the same results.
+Completed steps are recorded as evidence on the checklist; they do not change
+the level or prompt a new rating.
 
 ### Freshness
 
-Before writing or refreshing the card, compare the assessed `head`
-and `base` (recorded in the card's start marker) with the PR's head and merge
-base. A new merge base from retargeting
-or a base merge that changes the diff needs a new rating. If any commit since
-the assessed head changes behavior (review fixes included), rerun diff mode
-first. Only when the commits since change no behavior (docs, comments, a clean
-rebase) and the rating's areas still cover every changed file may the writer
-move `head` and `base` forward without a new rating.
-When CI fails on the assessed head, rate it again once, with the failure among
-the check results, and note in task context that this head was re-rated.
+Rate a PR once. Before writing or refreshing the card, compare the `head`,
+`base` and `target` in its start marker with the PR's head, merge base and base
+branch. A card without `target` gets it without a new rating, unless the PR
+was retargeted since. Rate again only
+when the changes since then are material, meaning they add one of these:
+
+- a new trust boundary, including widened access or weakened validation
+- a database schema change or migration
+- an API or other contract change
+- a different base branch
+
+Never rate again for flaky CI reruns, clean rebases, lint-only fixes or
+docs-only edits. Any other commit, review fixes included, keeps the rating too:
+move `head` and `base` forward and recount as the card spec describes.
 
 To update a body: fetch the latest body, replace only the managed region, and
 write once. Reread the body just before writing; if it changed, redo the
@@ -101,13 +103,11 @@ replacement on the new body.
 ## 4. Refresh
 
 While babysitting, check the card's freshness against the PR head on every
-pass, whoever pushed, and rewrite the card when it is stale, unrated, or CI
-failed on its head as Freshness describes. Revisit blocked steps when their
-prerequisites change and update the checklist even on the same head. Record
-one rating attempt per head and merge base in task context, except for the
-one CI re-rating and new material checklist evidence above.
-Rate the PR's head commit (fetch it when it is not local) without changing
-the checkout, with the baseline from task context.
-Without that baseline (a new session, or work that skipped plan
-mode), rate without one. Drift found here is reported on the
+pass, whoever pushed, and rewrite the card when it is stale or unrated. Revisit
+blocked steps when their prerequisites change and update the checklist even on
+the same head.
+When a rating is missing or a material change calls for a new one, rate the
+PR's head commit (fetch it when it is not local) without changing the checkout,
+with the baseline from task context when there is one. Make at most one attempt
+per head and base branch and record it in task context. Drift found here is reported on the
 card, not fixed in a new loop, unless the user asks.

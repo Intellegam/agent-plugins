@@ -115,9 +115,14 @@ skill's Refresh step describes, including newly unblocked risk checks.
 | --- | --- | --- |
 | `already-addressed` | A prior commit fixed a stale claim | Reply with commit/test evidence; resolve bot threads only |
 | `false-alarm` | The claim does not match reality | Reply with empirical disproof; resolve bot threads only |
-| `real-fix` | Bug | Fix and verify (a test only under the material-contract bar); batch with other fixes; push once; reply with evidence |
-| `optional` | Style-only suggestion, no defect | Leave the code; reply that it is optional and why; resolve bot threads only |
-| `judgment-call` | Subjective product tradeoff | Ask the user; keep thread open; stop until decided |
+| `real-fix` | Bug that blocks under `dev-review`'s Blocking Bar | Fix and verify (a test only under the material-contract bar); batch with other fixes; push once; reply with evidence |
+| `optional` | Advisory under that bar, or a style-only suggestion | Leave the code; reply that it is optional and why; resolve bot threads only |
+| `judgment-call` | Product tradeoff that fixing a blocking finding depends on, or a question only the user can answer | Ask the user; keep thread open; stop until decided |
+
+Use the PR card's level for the bar; `dev-review` says how to treat an unrated
+one, which includes a card whose rating misses a material change. When a new
+rating raises the level, judge earlier `optional` findings again, including
+resolved threads (`fetch_open_threads.py --all`).
 
 Batch fixes into one commit and one push per pass so reviewers rerun
 once against the combined change. Before that push, run `dev-check` on the
@@ -219,12 +224,45 @@ Inline review threads are only one feedback surface. On every pass inspect:
    gh api graphql -f query='query($owner:String!,$repo:String!,$pr:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$pr){reactions(first:20){nodes{content createdAt user{login}}}}}}' -F owner='{owner}' -F repo='{repo}' -F pr="$pr" --jq '.data.repository.pullRequest.reactions.nodes'
    ```
 
-For the current head, report reviewer state as `reviewed-clean`, `reacted 👍`,
-or `not observed`. Silence and `quiet` are not approval.
+For the current head, report the external reviewer's state as one of:
+
+- `reviewed-clean` or `reacted 👍`
+- `findings`
+- `not observed`: no response yet
+- `unavailable`: it posted a usage-limit notice or a failed review summary, or
+  stayed silent through a `quiet` event
+- `none configured`
+
+Only the first is a clean review. Silence, `quiet`, a usage-limit notice and a
+failed summary are not, whatever finding flags the summary carries.
+
+#### When the external reviewer is unavailable
+
+1. Do not wait for it or reply to its notice. Post `@codex review` at most once
+   per PR, only for silence, and never after a usage-limit notice unless the
+   user asks.
+2. Get one local broad correctness review of the complete PR diff, launched as
+   `dev-review`'s Host Adapters and final gate describe: Codex first, then the
+   stated fallback. When `dev-review` or an earlier pass already ran
+   one, review only behavior changes in the current PR diff that no such review
+   covered; skip it when there are none. Look for earlier reviews in task
+   context, the PR body and its comments; one that does not say it was a broad
+   correctness review does not count.
+3. Classify its findings under section 2, record it once in a PR comment, and
+   report the state as `unavailable, reviewed locally by <reviewer> at <SHA>`.
+   With no blocking findings open, that satisfies the review condition here and
+   in merge instructions, unless they or branch protection require the external
+   review itself.
+4. If no local review can run, or the external review itself is required, report
+   `unavailable, not reviewed` or `unavailable, required` and stop for the user's
+   decision.
 
 A PR is a clean milestone only when:
 
-- no actionable feedback remains and no user decision is pending;
+- no blocking feedback remains unfixed, every finding has its reply, and no user
+  decision is pending;
+- the external reviewer's state is `reviewed-clean`, `reacted 👍`, `findings`,
+  `none configured` or `unavailable, reviewed locally`;
 - CI is successful, or the user explicitly accepted a non-blocking failure;
 - `mergeable` is positively `MERGEABLE`, `mergeStateStatus` has no blocking
   state, and `reviewDecision` has no blocking review. `UNKNOWN` is not clean.
@@ -241,8 +279,8 @@ but report `no checks configured` rather than claiming a successful check run.
 Keep the skill active using the host adapter. Stop only when:
 
 - the PR is merged or closed;
-- a judgment call, infrastructure problem, or other blocker requires user
-  help;
+- a judgment call, infrastructure problem, missing review, or other blocker
+  requires user help;
 - the user explicitly asks to stop.
 
 When stopping, terminate the retained waiter as specified by the host adapter.

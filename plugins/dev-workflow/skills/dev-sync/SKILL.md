@@ -7,15 +7,18 @@ description: Prune and sync prose after review or on request.
 
 ## Scale to Risk
 
-- **Tiny**: apply the canonical contract directly as a self-check.
-- **Normal/high-risk**: delegate one read-only review over the complete target, including its comments and docstrings.
+Use the level `dev-review` worked to, or its tier when there is none. Cover the
+complete target, including its comments and docstrings.
+
+- **Tiny/normal** (level low or typical): apply the canonical contract yourself in the main session. Do not launch a sub-agent.
+- **High-risk** (level high or very high): delegate one read-only review.
 
 Read and apply the shared sub-agent model policy at
 `../../references/sub-agent-model-policy.md` when delegating a sync review.
 
 ## Canonical Sync Contract
 
-The non-invokable reviewer contract is `references/sync-reviewer.md` adjacent to this skill. Resolve its absolute path and require the reviewer to read it completely. Fail closed: if it cannot load the reference, it must stop and report the path/error rather than perform a generic review.
+The non-invokable reviewer contract is `references/sync-reviewer.md` adjacent to this skill. Read it completely before a self-check; for a delegated review, resolve its absolute path and require the reviewer to do the same. Fail closed: if the reference cannot be loaded, stop and report the path/error rather than perform a generic review.
 
 ### Claude Code adapter
 

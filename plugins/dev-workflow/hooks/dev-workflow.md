@@ -5,9 +5,9 @@ guidance once per canonical file.
 
 ### 1. Explore and Plan
 
-Rate non-tiny PR plans with `merge-risk` before editing. Include the profile
-when consulting. For material design choices, trust boundaries or uncertainty,
-form a view then consult independently before implementation. Claude Code uses
+Rate a PR plan with `merge-risk` before editing only when the work is in
+`dev-check`'s high-risk tier. Include the profile when consulting. For material
+design choices, trust boundaries or uncertainty, form a view then consult independently before implementation. Claude Code uses
 `collaborating-with-codex` and Codex MCP. Codex uses `collaborating-with-claude`
 and Claude-agent MCP. Disclose outages and use a fresh read-only reviewer.
 
@@ -49,7 +49,8 @@ If neither can carry it, add a `Refs <key>` line below the card.
 Merge only as the user's own instructions allow. For branch promotions, the `promote`
 skill’s authorization contract applies, including any user or repository
 requirement for a separate per-PR checkpoint that has not been explicitly
-waived.
+waived. A reviewer's silence or usage-limit notice is not a clean review;
+`babysit-pr` defines the fallback.
 
 ### 5. Code Tour
 
