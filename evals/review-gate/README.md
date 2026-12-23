@@ -14,10 +14,10 @@ python3 -m unittest discover -s tests
 python3 evals/review-gate/run.py --dry-run
 
 # Smoke run
-python3 evals/review-gate/run.py --tier smoke --skill-ref origin/main --max-usd 5
+python3 evals/review-gate/run.py --tier smoke --skill-ref origin/main
 
 # Release comparison
-python3 evals/review-gate/run.py --tier full --repeats 3 --compare 0.20.0,0.21.0 --max-usd 40
+python3 evals/review-gate/run.py --tier full --repeats 3 --compare 0.21.1,0.22.0
 ```
 
 Python 3.9 or newer and Git are enough for the first two. Model runs need a
@@ -74,7 +74,8 @@ Older versions are graded by that same bar.
   the runs that every version completed. Exit code 2 means the
   run is incomplete.
 - One repeat of a few cases shows breakage, not a small difference.
-- `--max-usd` is not a perfect ceiling. The CLI checks it between turns, so
+- `--max-usd` is a runaway guard per process, $50 by default, and not a perfect
+  ceiling. The CLI checks it between turns, so
   the last turn of a call can overshoot. The runner holds back 10% of what is
   left for that. With a subscription login the dollars
   are list prices, not charges.

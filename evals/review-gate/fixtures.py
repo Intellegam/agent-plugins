@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parent
 PLUGIN_REPO = ROOT.parents[1]
 PLUGIN_REPO_NAME = "agent-plugins"
 PLUGIN_PATH = "plugins/dev-workflow"
+# This harness and its tests hold the labels, so no snapshot may show them.
+HARNESS_PATHS = ("evals/review-gate", "tests/test_review_gate_*.py")
 
 LEVELS = ("low", "typical", "high", "very_high")
 PRIORITIES = ("P0", "P1", "P2", "P3")
@@ -348,6 +350,11 @@ class Snapshots:
         self._git("apply", "--cached", "--whitespace=nowarn", str(patch.resolve()))
         return self._git("write-tree").decode().strip()
 
+    def without_harness(self, tree: str) -> str:
+        self._git("read-tree", tree)
+        self._git("rm", "-r", "-f", "--cached", "--quiet", "--ignore-unmatch", "--", *HARNESS_PATHS)
+        return self._git("write-tree").decode().strip()
+
     def diff(self, base: str, head: str) -> bytes:
         return self._git(
             "diff-tree", "-r", "-p", "--full-index", "--binary", "--no-renames", "--no-color",
@@ -366,6 +373,7 @@ def diff_of(case: dict, snapshots: Snapshots) -> tuple:
     base, head = snapshots.tree(case["base"]), snapshots.tree(case["head"])
     if "mutation" in case:
         head = snapshots.patched(head, case["mutation"])
+    base, head = snapshots.without_harness(base), snapshots.without_harness(head)
     diff = snapshots.diff(base, head)
     actual = hashlib.sha256(diff).hexdigest()
     if actual != case["diff_sha256"]:
@@ -381,7 +389,7 @@ def materialize(case: dict, snapshots: Snapshots, workspace: Path) -> bytes:
     (workspace / "change.diff").write_bytes(diff)
     if leaked := [path for path in workspace.rglob(".git")]:
         raise CaseError(f"{case['id']}: snapshot contains {leaked[0]}")
-    # Any suite, public or private, tracked in the fixture's own repository.
+    # Any other suite tracked in the fixture's own repository.
     if labels := next(workspace.glob("**/cases/discovery/*.yaml"), None):
         raise CaseError(f"{case['id']}: the snapshot would show {labels.name} to the model")
     for defect in case["gold"]["defects"]:

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -381,14 +382,15 @@ def parse_args(argv: list) -> argparse.Namespace:
     versions.add_argument("--skill-ref", default="HEAD", help="Git ref or plugin version to load dev-workflow from")
     versions.add_argument("--compare", metavar="A,B", help="run several refs or plugin versions side by side")
     parser.add_argument("--repeats", type=int, default=1)
-    parser.add_argument("--max-usd", type=float, help="required with --tier; each call gets at most what is left")
+    parser.add_argument("--max-usd", type=float, default=50.0,
+                        help="runaway guard per process; each call gets at most what is left (default: %(default)s)")
     parser.add_argument("--model", default="claude-opus-5-6")
     parser.add_argument("--effort", default="medium", choices=("low", "medium", "high", "xhigh", "max"))
     parser.add_argument("--out", type=Path, help="result file (default: results/<time>.json, ignored by Git)")
     args = parser.parse_args(argv)
     if args.dry_run == bool(args.tier):
         parser.error("choose either --dry-run or --tier")
-    if args.tier and not (args.max_usd and args.max_usd > 0):
+    if args.tier and (not math.isfinite(args.max_usd) or args.max_usd <= 0):
         parser.error("--tier needs a positive --max-usd")
     if args.repeats < 1:
         parser.error("--repeats must be at least 1")

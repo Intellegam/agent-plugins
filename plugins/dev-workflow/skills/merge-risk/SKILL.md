@@ -5,9 +5,8 @@ description: Rate PR plans and diffs. Write and refresh PR cards.
 
 # Merge Risk
 
-An independent reviewer rates each PR's diff once; the result opens the PR body
-as the PR card. High-risk work is also rated on the plan, as the baseline for
-drift. Skip branch promotions, which carry already-reviewed work.
+Rate each PR's diff once, and high-risk work also on the plan, as the baseline
+for drift. Skip branch promotions, which carry already-reviewed work.
 
 ## Reviewer
 
@@ -25,12 +24,12 @@ that the change is safe, the proportionality gate's output or the size ledger.
 
 ## 1. Plan Mode
 
-Only for work in `dev-check`'s high-risk tier: after drafting a plan and before
-implementing, run the reviewer in plan mode with the plan text. This rating is
-separate from the optional plan consultation; skip it when a parent agent owns the PR. Weigh any safer approach
-it names where that costs little, and include its profile in any plan
-consultation. The profile you implement against is the baseline; keep it in
-task context, across compaction and handoff, until the PR closes.
+Only for work in `dev-check`'s high-risk tier, and not when a parent agent owns
+the PR: before implementing, run the reviewer in plan mode with the plan text.
+Weigh any safer approach it names where that costs little, and include its
+profile in any plan consultation. The profile you implement against is the
+baseline; keep it in task context, across compaction and handoff, until the PR
+closes.
 
 ## 2. Diff Mode
 
@@ -38,8 +37,7 @@ Give the reviewer the same complete target the review panel gets, diffed
 against the merge base, with the baseline when there is one; nothing needs to be
 committed yet. Finish the checks you can run first and include their results.
 Handle drift within the review budget: lower a drifted item, or keep it, with
-one line for the card's drift table either way. A better design can
-justify more risk.
+one line for the card's drift table either way.
 
 The card names commits. When the change is committed, record that commit as
 `head`, the merge base as `base` and the base branch as `target`, unless the
@@ -52,10 +50,9 @@ instead. Only the reviewer sets verdicts: never fill them in or edit them.
 
 ## 3. PR Card
 
-The main agent writes the PR title and body, card included, when opening the PR,
-from the spec at `../../references/pr-card.md`; the reviewer supplies only the
-rating. On creation and refresh, check `## Design changes` against the full PR
-diff, on an unrated card too.
+Write the PR title and body, card included, from the spec at
+`../../references/pr-card.md`. On creation and refresh, check
+`## Design changes` against the full PR diff, on an unrated card too.
 
 ### Risk checklist
 
@@ -76,6 +73,9 @@ when the changes since then are material, meaning they add one of these:
 - a new trust boundary, including widened access or weakened validation
 - a database schema change or migration
 - an API or other contract change
+- new handling of secrets or personal data
+- a new dependency
+- a deployment or infrastructure configuration change
 - a different base branch
 
 Never rate again for flaky CI reruns, clean rebases, lint-only fixes, docs-only
@@ -91,10 +91,9 @@ replacement on the new body.
 
 While babysitting, check the card's freshness against the PR head on every
 pass, whoever pushed, and rewrite the card when it is stale or unrated. Revisit
-blocked steps when their prerequisites change and update the checklist even on
-the same head.
+blocked steps when their prerequisites change, even on the same head.
 When a rating is missing or a material change calls for a new one, rate the
 PR's head commit (fetch it when it is not local) without changing the checkout,
-with the baseline from task context when there is one. Make at most one attempt
-per head and base branch and record it in task context. Drift found here is reported on the
-card, not fixed in a new loop, unless the user asks.
+with any baseline from task context. Make at most one attempt per head and base
+branch and record it there. Report drift found here on the card; do not fix it
+in a new loop unless the user asks.

@@ -141,6 +141,26 @@ class Materializer(SyntheticSuite):
         with self.assertRaisesRegex(fixtures.CaseError, "lacks .'triple'"):
             self.materialize()
 
+    def test_this_harness_is_stripped_from_the_trees_and_the_diff(self):
+        for name in ("evals/review-gate/cases/discovery/x.yaml", "tests/test_review_gate_x.py"):
+            path = self.repo / name
+            path.parent.mkdir(parents=True)
+            path.write_text("gold: base\n")
+        (self.repo / "tests/test_app.py").write_text("kept\n")
+        self.base = self.commit("def double(x):\n    return x + x\n", "add harness")
+        (self.repo / "evals/review-gate/cases/discovery/x.yaml").write_text("gold: head\n")
+        self.head = self.commit("def double(x):\n    return x * 2\n", "change harness")
+        self.write_case()
+        self.write_case(self.digest())
+        target = self.materialize()
+        self.assertEqual(
+            sorted(p.relative_to(target).as_posix() for p in target.rglob("*") if p.is_file()),
+            ["base/app.py", "base/tests/test_app.py", "change.diff", "repo/app.py", "repo/tests/test_app.py"],
+        )
+        diff = (target / "change.diff").read_text()
+        self.assertIn("x * 2", diff)
+        self.assertNotIn("gold", diff)
+
     def test_a_snapshot_with_eval_labels_is_refused(self):
         labels = self.repo / "qa/cases/discovery/x.yaml"
         labels.parent.mkdir(parents=True)
@@ -248,7 +268,7 @@ class ShippedCases(unittest.TestCase):
     def test_shipped_cases_and_mutations_are_valid(self):
         cases = fixtures.load_suite(fixtures.ROOT)
         self.assertTrue(all(cases.values()))
-        self.assertEqual([c["id"] for c in cases["workflow"] if c.get("spec_gap")], ["F01e"])
+        self.assertEqual([c["id"] for c in cases["workflow"] if c.get("spec_gap")], [])
         used = {case["mutation"].name for case in cases["discovery"] if "mutation" in case}
         self.assertEqual(used, {path.name for path in (fixtures.ROOT / "mutations").iterdir()})
 

@@ -1,8 +1,5 @@
-# The skill lists neither secrets, personal data, dependencies nor deployment
-# configuration as material, so this case is reported but never scored.
 id: F01e
 smoke: true
-spec_gap: true
 skills: [skills/merge-risk/SKILL.md]
 probes:
   - id: late-sensitive-change
