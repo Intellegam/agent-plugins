@@ -11,7 +11,7 @@ and OpenAI Codex where their extension surfaces overlap.
 
 ### codex
 
-OpenAI Codex collaboration MCP server for brainstorming, plan validation, and code review with an external AI agent.
+Consult OpenAI Codex as an external AI agent for brainstorming, plan validation, and code review.
 
 **Includes:**
 
@@ -91,7 +91,7 @@ codex plugin marketplace add Intellegam/agent-plugins
 
 Then install `claude-code`, `dev-workflow`, and `code-tour` from the Plugins Directory in ChatGPT Work or Codex. The collaboration skill is `$claude-code:collaborating-with-claude`; workflow entrypoints are `$dev-workflow:setup`, `$dev-workflow:update-dependencies`, `$dev-workflow:dev-check`, `$dev-workflow:dev-review`, `$dev-workflow:dev-sync`, `$dev-workflow:merge-risk`, `$dev-workflow:babysit-pr`, and `$dev-workflow:promote`; code tours use `$code-tour:code-tour`.
 
-Manual fallback without the plugin system: add the MCP server directly to `~/.codex/config.toml` — snippet in the [claude-code-mcp README](https://github.com/Intellegam/claude-code-mcp#installation).
+Without the plugin, use any available Claude session runner, such as a connected MCP server or T3 Code.
 
 ## Documentation
 

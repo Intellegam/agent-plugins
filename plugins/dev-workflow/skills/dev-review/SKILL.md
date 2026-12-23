@@ -84,7 +84,7 @@ The contracts are `structural-lean-reviewer.md`, `quality-reviewer.md` and the
 fallback `correctness-reviewer.md` in this skill's `references/`. Beside them,
 `comparison-bar.md` is the parity bar for every code reviewer in the panel and
 final gates except structural-and-lean. The correctness and quality contracts
-load it; paste its content into every other one's prompt (`codex-review`
+load it; paste its content into every other one's prompt (Codex
 sessions, `$review-agent`, repository-specific reviewers).
 
 Resolve their absolute paths. Every delegated specialist must read its complete contract before reviewing and fail closed: if it cannot be read, stop and report the path/error instead of performing a generic review.
@@ -98,7 +98,7 @@ Read and apply the shared sub-agent model policy at
 
 - Launch the plugin's thin `dev-structural-lean-reviewer` and `dev-quality-reviewer` agents when those focuses are selected; their wrappers load the canonical references through `${CLAUDE_PLUGIN_ROOT}`.
 - Launch applicable project custom reviewers declared by repository guidance.
-- Use independent `codex-review` MCP sessions for broad correctness or additional Codex-focused perspectives. In the pinned MCP contract, typed `uncommitted`/`base`/`commit` modes cannot carry review instructions, so use `mode: "custom"` and put the exact target-inspection instructions, goal, constraints, Review Inputs, sibling paths, the comparison bar, untracked paths, and focus in `prompt`. Do not attach a prompt to a typed mode: it is ignored. If Codex MCP is unavailable, state the fallback and give the required broad review and each focused slot without a plugin agent (such as security or observability) its own fresh `dev-correctness-reviewer`, with the focus in its prompt.
+- Use independent Codex sessions, started as `collaborating-with-codex` describes, for broad correctness or additional Codex-focused perspectives. Put the exact target-inspection instructions, goal, constraints, Review Inputs, sibling paths, the comparison bar, untracked paths, and focus in the prompt, and do not use review modes with a preset target (uncommitted, base, commit), which may silently ignore it. If Codex is unavailable, state the fallback and give the required broad review and each focused slot without a plugin agent (such as security or observability) its own fresh `dev-correctness-reviewer`, with the focus in its prompt.
 - Paste the actual diff into Claude reviewer prompts because the read-only agents may not have shell access. For very large targets, include the complete file list/stat plus risky hunks and require direct reads of every remaining changed file.
 
 ### Codex
@@ -162,7 +162,7 @@ decision and do not ask again.
 Do not rerun the full panel after every fix.
 
 1. Send a bounded follow-up to the reviewer that found a fixed issue and ask it to verify only the affected changed files plus its prior finding. In Codex, use `followup_task` when available.
-2. After all fixes, when the budget above calls for a final gate, run a **fresh broad correctness review** of the complete updated target: a new `codex-review` session on Claude Code, falling back explicitly to `dev-correctness-reviewer` when Codex MCP is unavailable, or a fresh sub-agent with `$review-agent` on Codex.
+2. After all fixes, when the budget above calls for a final gate, run a **fresh broad correctness review** of the complete updated target: a new Codex session on Claude Code, falling back explicitly to `dev-correctness-reviewer` when Codex is unavailable, or a fresh sub-agent with `$review-agent` on Codex.
 3. Allow at most the budget's fresh final gates after the initial panel; targeted follow-ups do not count toward this ceiling. Stop earlier when a final review has no blocking findings; its advisory findings are reported as optional. If the last allowed gate still has blocking findings, or its fixes would need another gate, stop and present the residual findings and root-cause concern to the user.
 
 ## Report and Continue

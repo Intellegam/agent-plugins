@@ -12,6 +12,6 @@ authorizes that model for the review. If no permitted model is available, stop
 and report the limitation; do not inherit or silently substitute a prohibited
 model.
 
-External MCP sessions are not sub-agent launches and keep their own host
-adapter contracts.
+Sessions started through `collaborating-with-codex` or `collaborating-with-claude`
+are not sub-agent launches and keep their own host adapter contracts.
 </sub-agent-model-policy>
