@@ -9,16 +9,10 @@ Requires authenticated `gh` and Python 3.
 
 ## Load the host adapter
 
-Resolve this skill's announced base directory, then read exactly one adapter
-completely before acting:
-
-- Claude Code: `references/claude-code.md`
-- OpenAI Codex: `references/codex.md`
-
-The adapter defines only how this host owns the waiter and attributes replies.
-This file is the sole source of behavioral policy. If the host cannot be
-identified or the adapter cannot be read, stop and report the problem; do not
-guess or silently fall back.
+Resolve this skill's base directory and read this host's adapter completely
+before acting: `references/claude-code.md` or `references/codex.md`. It covers
+only waiter ownership and reply attribution; this file alone sets policy. If the
+host is unknown or the adapter cannot be read, stop and report it.
 
 Read every applicable `AGENTS.md` and `CLAUDE.md`. Use triage notes from
 whichever guidance file defines the **Dev Workflow Plugin** section.
@@ -40,22 +34,20 @@ gh api user --jq .login
   repository. Stop if `isCrossRepository` is true.
 - Never push to the base branch. Fixes go only to the PR head branch.
 
-**Arm first, fetch second.** Start the retained one-shot waiter exactly as the
-host adapter specifies:
+**Arm first, fetch second.** Start the one-shot waiter as the host adapter
+specifies and retain its task or process handle; an untracked background process
+is not a waiter:
 
 ```bash
 cd <repo-root> && python3 "<skill-base>/scripts/await_pr_event.py" "$pr"
 ```
 
-Retain its task/process handle. An untracked background process is not a
-waiter. A non-zero exit means monitoring failed, never that the PR is quiet.
-Wait until the process emits `armed` before fetching PR state; this confirms
-its baseline exists and closes the launch-versus-fetch race.
-Keep exactly one waiter. Before replacing an armed waiter—for example directly
-after a push—terminate it through the host adapter unless its event has already
-been consumed, then arm the replacement before fetching again.
-If the waiter cannot be armed or its handle retained, stop and report that
-event-driven monitoring is unavailable; do not substitute in-turn polling.
+Wait until it emits `armed` before fetching PR state. A non-zero exit means
+monitoring failed, never that the PR is quiet. Keep exactly one waiter: to
+replace one, for example after a push, terminate it through the adapter unless
+its event was consumed, then arm the new one before fetching again. If none can
+be armed or retained, stop and report that event-driven monitoring is
+unavailable; do not poll in-turn instead.
 
 After arming, fetch all current state:
 
@@ -70,21 +62,10 @@ committing and pushing its fixes under step 2's commit and push rules, then
 return to the waiter. Leave feedback unclassified and unanswered and do not
 assess readiness until the PR is marked ready.
 
-The waiter first emits `armed`, then emits one terminal event and exits:
-
-- `review-activity` — reviews changed
-- `review-thread-activity` — inline review-thread replies or resolution changed
-- `conversation-activity` — top-level PR comments changed
-- `reaction` — PR reactions changed; Codex may use 👍 as an all-clear
-- `new-head` — a commit was pushed
-- `ci-failure` — a check entered a failing bucket
-- `ci-concluded` — all checks concluded
-- `merge-state` — mergeability, review-decision or draft state changed
-- `pr-closed` — merged or closed
-- `quiet` — no event for 30 minutes; reassess, but do not treat silence as approval
-
-Every event except `pr-closed` re-enters this step: re-arm first, then fetch and
-triage. On `pr-closed`, stop the waiter and report the final state.
+After `armed`, the waiter emits one terminal event and exits. On `pr-closed`
+(merged or closed), report the final state. Every other event re-enters this
+step: re-arm first, then fetch and triage. `quiet` means 30 minutes without an
+event: reassess, but silence is not approval.
 
 When the PR body has a PR card, refresh it on each pass as the `merge-risk`
 skill's Refresh step describes, including newly unblocked risk checks.
@@ -145,16 +126,14 @@ Classify each failure:
 - `external-dep` — transient dependency outside the PR: report and monitor.
 - `infra` — credentials, configuration, or runner problem: report to the user.
 
-Retry likely flaky failures at most three times per head SHA. Reset the budget
-only when the head SHA changes. Preserve the count in task context and, after a
-handoff or uncertain continuity, inspect workflow attempts before rerunning so
-the budget cannot silently reset.
+Retry likely flaky failures at most three times per head SHA; only a new head
+SHA resets the budget. Keep the count in task context and, after a handoff or
+uncertain continuity, inspect workflow attempts before rerunning.
 
 Before rerunning, inspect the workflow and dependent jobs. A job or dependency
 that deploys to production, publishes, or otherwise mutates a production system
-requires user approval. If the third retry still fails, stop as a
-user-help-required blocker and report all attempts and evidence; do not re-arm
-into an endless quiet loop.
+requires user approval. If the third retry still fails, stop for user help with
+all attempts and evidence; do not re-arm.
 
 ### 4. Reply automatically; resolve deliberately
 
@@ -256,7 +235,7 @@ Keep the skill active using the host adapter. Stop only when:
   requires user help;
 - the user explicitly asks to stop.
 
-When stopping, terminate the retained waiter as specified by the host adapter.
-Open the report with the PR's chat card (`../../references/pr-card.md`), then
-report findings by class, commits pushed, replies made, unresolved threads and
-why, CI, mergeability/review decision, and reviewer status for the current SHA.
+When stopping, terminate the waiter through the host adapter. Open the report
+with the PR's chat card (`../../references/pr-card.md`), then give findings by
+class, commits, replies, unresolved threads and why, and the current SHA's CI,
+mergeability, review decision and reviewer state.

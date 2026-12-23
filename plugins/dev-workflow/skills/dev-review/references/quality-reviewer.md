@@ -13,6 +13,9 @@ For missed risks, name an input or mutation that escapes types and tests,
 or report none. When tests change also judge redundancy (identify surviving
 coverage for deletions) and whether doubles bypass the boundary under test.
 
+When a symbol moves or is removed, search all tests, including files outside
+the diff, for imports and patches of its old location.
+
 ## Finding Bar
 
 Flag an issue only when it meaningfully affects readability, maintainability,

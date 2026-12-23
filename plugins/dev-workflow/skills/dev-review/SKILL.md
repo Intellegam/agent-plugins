@@ -49,35 +49,27 @@ record, as a share of the first record.
 
 ## Scale to Risk
 
-Reuse the tier chosen by `dev-check`; otherwise choose it now.
+The merge-risk level sets the review budget when the work has one: a high-risk
+plan's baseline, or the diff rating once it exists. Until then the tier chosen
+by `dev-check`, or chosen now, stands in. The tier always sets `dev-check`'s
+scope.
 
-| Tier | Initial reviewers | Composition |
-| --- | ---: | --- |
-| **tiny** | 1 | One fresh broad correctness review (+ quality when tests or material contracts change); a prose-only change that alters no material contract skips the panel, since `dev-sync` reviews prose |
-| **normal** | 2–3 | One broad correctness review plus 1–2 relevant specialists |
-| **high-risk** | 5 | One broad correctness review plus four independent risk-focused specialists |
-
-The main agent chooses specialist focus from structural-and-lean, quality/tests, applicable repository-specific reviewers, and the change's own risks. Always include a broad/unscoped review, except for that prose-only tiny case. Focus directs attention; it never partitions files. Every reviewer examines the complete target.
-
-Prioritize an applicable repository-specific reviewer when its declared trigger matches. For high-risk work, include both structural-and-lean and quality unless a stronger repository-specific risk displaces one; fill remaining slots with independent focused reviews. Whenever the target adds, changes, or removes tests, or changes a material contract without touching tests, include the quality reviewer at every tier for its test-value verdicts (see Test-Value Verdicts); it cannot be displaced then. Once the PR has its verdicts, tests alone no longer require this reviewer.
-
-### Let the merge-risk level set the budget
-
-When the work has a merge-risk level (a high-risk plan's baseline, or the diff
-rating once it exists), it sets the review budget in place of the tier; the tier
-still sets `dev-check`'s scope. Until there is a level, the tier stands in for
-it: tiny is low, normal is typical, high-risk is high.
-
-| Level | Panel | Fresh final gates |
+| Level (tier) | Initial reviewers | Fresh final gates |
 | --- | --- | --- |
-| **low** | tiny | at most one, only when a blocking fix changed behavior |
-| **typical** | normal, at its low end | at most one, only when review produced blocking fixes |
-| **high**, **very_high** | high-risk | at least one, at most two |
+| **low** (tiny) | 1: broad correctness, plus quality when tests or material contracts change | at most one, only when a blocking fix changed behavior |
+| **typical** (normal) | 2–3: broad correctness plus 1–2 relevant specialists; a rated level takes the low end | at most one, only when review produced blocking fixes |
+| **high**, **very_high** (high-risk) | 5: broad correctness plus four independent risk-focused specialists | at least one, at most two |
 
-Work that `dev-check` rated high-risk for auth, data migrations or public APIs
-keeps the high-risk panel whatever its level. When the diff rating's budget is
-bigger than the one that ran, the remaining rounds follow it (see Merge Risk);
-reviewers that already ran are not repeated.
+- A prose-only tiny change that alters no material contract skips the panel,
+  since `dev-sync` reviews prose. Every other panel includes the broad review.
+- Work that `dev-check` rated high-risk for auth, data migrations or public
+  APIs keeps the high-risk panel whatever its level.
+- When the diff rating calls for a bigger panel than the one that ran, with or
+  without a plan, run only the added slots before the final gate.
+
+Choose specialists from structural-and-lean, quality, applicable repository-specific reviewers (first when their declared trigger matches), and the change's own risks. High-risk work includes both structural-and-lean and quality unless a stronger repository-specific risk displaces one. Focus directs attention; every reviewer examines the complete target.
+
+Whenever the target adds, changes, or removes tests, or changes a material contract without touching tests, include the quality reviewer at every tier for its test-value verdicts; it cannot be displaced then. Once the PR has its verdicts, tests alone no longer require this reviewer.
 
 ## Merge Risk
 
@@ -85,8 +77,6 @@ When the change will be published as a PR, run the `merge-risk` skill's diff
 mode on the same target after the initial panel's fixes are in, before the final
 gate; it does not count toward the panel. That skill governs re-rating, drift
 and the risk checklist. Only its reviewer receives the plan's baseline profile.
-When the level calls for a bigger panel than the one that ran, with or without
-a plan, run the added slots before the final gate.
 
 ## Internal Reviewer Contracts
 
@@ -142,9 +132,13 @@ Before fixing or reviewing further, inspect findings as a set. If several cluste
 The merge-risk level decides which verified findings block the PR.
 
 - **low, typical**: P0 and P1 correctness or security findings, and a P2 only
-  with a concrete input or state proven to fail by a test, a reproducer or a
-  traced path. Quality and structural findings are advisory at any priority;
-  one that proves such a failure is judged as a correctness finding.
+  with a concrete input or state that a test, a reproducer or a traced path
+  proves to fail and that is reachable today: through current callers, tests,
+  configuration, external input or a runtime failure, or because a requirement
+  names it. A state that needs future code or an unused setting is advisory,
+  including a gap in a new lint rule that no current code hits. Quality and
+  structural findings are advisory at any priority; one that proves such a
+  failure is judged as a correctness finding.
 - **high**, **very_high**: every verified defect.
 
 Everything else is advisory: it needs no fix, final gate or user decision. When
@@ -168,14 +162,12 @@ decision and do not ask again.
 Do not rerun the full panel after every fix.
 
 1. Send a bounded follow-up to the reviewer that found a fixed issue and ask it to verify only the affected changed files plus its prior finding. In Codex, use `followup_task` when available.
-2. After all fixes, run a **fresh broad correctness review** of the complete updated target when the budget above calls for one.
-3. On Claude Code, use a fresh `codex-review` session for the final gate, falling back explicitly to `dev-correctness-reviewer` when Codex MCP is unavailable.
-4. On Codex, use a fresh sub-agent with `$review-agent`.
-5. Allow at most the budget's fresh final gates after the initial panel; targeted follow-ups do not count toward this ceiling. Stop earlier when a final review has no blocking findings; its advisory findings are reported as optional. If the last allowed gate still has blocking findings, or its fixes would need another gate, stop and present the residual findings and root-cause concern to the user.
+2. After all fixes, when the budget above calls for a final gate, run a **fresh broad correctness review** of the complete updated target: a new `codex-review` session on Claude Code, falling back explicitly to `dev-correctness-reviewer` when Codex MCP is unavailable, or a fresh sub-agent with `$review-agent` on Codex.
+3. Allow at most the budget's fresh final gates after the initial panel; targeted follow-ups do not count toward this ceiling. Stop earlier when a final review has no blocking findings; its advisory findings are reported as optional. If the last allowed gate still has blocking findings, or its fixes would need another gate, stop and present the residual findings and root-cause concern to the user.
 
 ## Report and Continue
 
-Report what was fixed, decisions still needed, root-cause concerns, reviewer participation/fallbacks, and whether the final gate passed. Continue to `dev-sync`, then the Proportionality Gate, unless the user requested review only.
+Report fixes, open decisions, root-cause concerns, reviewers and fallbacks, and the final gate's result. Continue to `dev-sync`, then the Proportionality Gate, unless the user requested review only.
 
 ## Proportionality Gate
 
@@ -201,8 +193,8 @@ not reopen the review loop.
   and unsupported claims, including an inaccurate “None” line.
 - **Size**: record the final ledger. When test lines exceed source lines, or
   source or tests grew more than about 20% during review, explain each kind's
-  size in one sentence and justify each test case the PR adds by the failure
-  only it detects. The ratio prompts an explanation; it is not a verdict.
+  size in one sentence and justify each added test by the failure only it
+  detects.
 
 Report the cuts with the lines they removed, what was kept and why, both ledger
-records, and any sentences and test justifications the size rule asked for.
+records, and the explanations the size rule asked for.

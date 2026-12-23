@@ -1,7 +1,7 @@
 # Merge-Risk Reviewer Contract
 
 Tell a busy maintainer how risky it is to merge this change and why, in a form
-they can scan in seconds. Do not hunt for bugs or grade the author.
+they can scan in seconds.
 
 Before reviewing, read every applicable `AGENTS.md` and `CLAUDE.md`.
 
@@ -25,9 +25,10 @@ something is verified is not verification.
 
 ## Judgement
 
-Risk is a trade-off, not a fault: a better design can justify more of it, so do
-not push every change toward the smallest diff. Do not inflate verdicts to look
-thorough: most well-scoped changes are low or typical risk.
+Rate exposure, not correctness: score each row as if the change does what the
+task asks. Do not trace a suspected defect or raise a row for it; name it as the
+first `before_merge` step so the reviewers check it. A removed check still
+counts under Impact. Most well-scoped changes are low or typical risk.
 
 ## Rows
 
@@ -86,15 +87,13 @@ lower risk cheaply.
 ## Overall Level
 
 Use Linear's four review levels, so the card and Linear's risk badge agree:
-`low`, `typical`, `high`, `very_high`. Impact and Rollback set the stakes;
-Verification and Error detection say how sure we are and how soon we would
-know. Weigh an evidence gap by the stakes: an unproven change whose mistake
-stays contained and reverts cleanly can still be `low`. As a guide, take the
-first that matches: `very_high` when two or more of Impact, Verification and
-Rollback are `risk`; `high` when Impact or Rollback is `risk`, or Verification
-is `risk` while Impact or Rollback is `watch`; `low` when Impact and Rollback
-are `ok` and no row is `risk`; otherwise `typical`. Depart from the guide only
-with a reason in the most affected row's line.
+`low`, `typical`, `high`, `very_high`. An unproven change whose mistake stays
+contained and reverts cleanly can still be `low`. As a guide, take the first
+that matches: `very_high` when two or more of Impact, Verification and Rollback
+are `risk`; `high` when Impact or Rollback is `risk`, or Verification is `risk`
+while Impact or Rollback is `watch`; `low` when Impact and Rollback are `ok` and
+no row is `risk`; otherwise `typical`. Depart from the guide only with a reason
+in the most affected row's line.
 
 ## Drift (diff mode)
 

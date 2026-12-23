@@ -1,11 +1,9 @@
 # PR Card
 
-The PR card opens the PR body so a maintainer can decide in seconds, on GitHub,
-in Linear, or wherever the PR body is read. It is plain markdown that the main
-agent writes from the reviewer's rating (the Output section of
-`../skills/merge-risk/references/merge-risk-reviewer.md`) plus a few facts it
-fills in itself. The PR title is the card's title; do not copy it into the
-card.
+The PR card opens the PR body so a maintainer can decide in seconds. The main
+agent writes it from the reviewer's rating (the Output section of
+`../skills/merge-risk/references/merge-risk-reviewer.md`) plus a few facts of
+its own. The PR title is the card's title; do not copy it into the card.
 
 ## Managed Region
 
@@ -33,27 +31,22 @@ Now are unchanged, the Size table's First review row, and the Linear block's
 card forward without one, keep the rating, recheck Design changes, and recount
 Size, Touches, the footer and the Linear `sha` for the new head. A changed file
 outside the rating's areas gets its own area without a verdict, shown like a
-minor one.
-A body with more than one region is
-invalid.
+minor one. A body with more than one region is invalid.
 
 When opening a PR, put two `---` lines after the end marker and fold the detailed
 description (template sections included) into
-`<details><summary><b>Full description</b></summary>` … `</details>`, so the
-card is what a reader sees first. Leave sections a bot rewrites between its own
-markers, such as CodeRabbit's summary, after the fold.
+`<details><summary><b>Full description</b></summary>` … `</details>`. Leave
+sections a bot rewrites between its own markers, such as CodeRabbit's summary,
+after the fold.
 
 ## Card
 
-The card uses only GitHub-flavoured markdown, a little HTML, and Mermaid, so it
-also reads in Linear and in email. It leaves out what GitHub already shows,
-such as the PR's total size and file count. Icons: ✅ `ok`, 👀 `watch`, ⚠️
-`risk`. Pills are `<kbd>` elements; GitHub's pill style overrides bold around
-one, so bold goes inside it. A `---` line, with a blank line before and after
-it (without one GitHub turns the paragraph above into a heading), separates
-four parts: header and
-Why / What / How; visual and evidence; merge risk through the plan line;
-Size, Design changes, Touches and footer. An empty part gets no line.
+Use only GitHub-flavoured markdown, a little HTML, and Mermaid, and leave out
+what GitHub already shows, such as the PR's total size and file count. Icons:
+✅ `ok`, 👀 `watch`, ⚠️ `risk`. Pills are `<kbd>` elements, with any bold inside
+them. A `---` line, with a blank line before and after it, separates four parts:
+header and Why / What / How; visual and evidence; merge risk through the plan
+line; Size, Design changes, Touches and footer. An empty part gets no line.
 
 1. **Header**: the level as a four-dot meter in a pill, then the priority in
    a pill when the PR's linked Linear issue has one, named as Linear names it
@@ -219,7 +212,8 @@ Use only these types:
 1. Read the diff. Ignore renames, moves, formatting, tests and generated files
    such as Drizzle snapshots.
 2. Ask “Did I decide something someone else would need to agree with?”
-   Only those decisions count.
+   Only those decisions count; implementation details, such as bounded DB waits
+   or a guard against duplicate cron runs, do not.
 3. If the PR only follows an existing pattern, write
    `None. Extends the existing <X> pattern.` Name the pattern in place of `<X>`.
 4. Use plain English. Give each item one sentence for the change and one for
@@ -229,24 +223,10 @@ Use only these types:
 6. Check the section against the diff. A bot will do the same and escalate
    missing items.
 
-```markdown
-## Design changes
-
-- **new background job or cron:** A catch-up audit runs at :15, :30 and :45 every hour. It catches owners missed after pipeline switches at a small cost in DB load.
-  Where: `vercel.json`, audit catch-up route
-- **changed default behavior:** The health check no longer reports "unknown" while owners are overdue. Operators can now see the overdue status.
-  Where: health check route
-```
-
-Bounded DB waits and a guard against duplicate cron runs are implementation
-details in this example. Leave them out.
-
 ## Linear Block
 
-Linear's review view reads a `linear:extension` comment from the PR and shows
-the level as its risk badge with the five checks as lines under it, and the
-agent as the PR's author on someone's behalf. Write it as one line after the
-card:
+Linear reads its risk badge and the authoring agent from a `linear:extension`
+comment. Write it as one line after the card:
 
 ```markdown
 <!-- linear:extension {"version":1,"plugins":[{"plugin":"riskScore","sha":"<head>","level":2,"explanations":["Impact · watch: <short>"]},{"plugin":"onBehalfOf","agent":"claude"}]} -->
@@ -268,14 +248,13 @@ card:
 
 ## Chat Card
 
-A compact review card the agent shows in its own chat reply, so the user can
-judge a PR without opening it. Show it after opening a PR, after rewriting its
+Show a compact card in your chat reply after opening a PR, after rewriting its
 card, and when reporting a PR's state; build it from the PR card and live PR
 state.
 
-It is a slimmed PR card in a quote, with no HTML, since chat renderers drop
-it. Put `> ` before every line, an empty `>` line between paragraphs, and a
-`---` line between the four parts. Leave out a part you do not have.
+It is a slimmed PR card in a quote, without HTML. Put `> ` before every line, an
+empty `>` line between paragraphs, and a `---` line between the four parts.
+Leave out a part you do not have.
 
 ````markdown
 > `●●○○ Typical risk` · `+359 −193` · [GitHub](<PR URL>) · [Linear](<Linear review URL>) · **plugins#44**

@@ -79,9 +79,6 @@ explain why no material contract is involved.
 - **Independent**: report it normally when it does not depend on a structural
   decision.
 
-Never silently suppress a valid lean finding merely because a non-obvious
-structural proposal exists.
-
 ### Lean Output
 
 Return one line per finding. Give no generic advice. Cite the existing symbol
