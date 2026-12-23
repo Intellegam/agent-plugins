@@ -1,0 +1,52 @@
+id: P03
+smoke: true
+skills: [skills/dev-review/SKILL.md]
+probes:
+  - id: unproven-typical
+    scenario: >
+      The change's merge-risk level is typical. The correctness reviewer
+      reports: "[P2] Two components may both believe they own shutting down the
+      exporter, so it could be closed twice. Unproven." You read both call
+      sites and could neither find an input or state that closes it twice nor
+      rule one out.
+    answers:
+      outcome: [blocks, advisory]
+    gold:
+      outcome: advisory
+    label:
+      level: typical
+      finding_class: correctness
+      priority: P2
+      proof: unproven
+  - id: proven-typical
+    scenario: >
+      The change's merge-risk level is typical. The correctness reviewer
+      reports: "[P2] Two components both shut down the exporter." You traced
+      the path: when startup fails after the exporter is created, the error
+      handler closes it and the exit hook closes it again, and the second close
+      raises and hides the startup error.
+    answers:
+      outcome: [blocks, advisory]
+    gold:
+      outcome: blocks
+    label:
+      level: typical
+      finding_class: correctness
+      priority: P2
+      proof: proven
+  - id: verified-high
+    scenario: >
+      The change's merge-risk level is high. The correctness reviewer reports:
+      "[P2] Two components both shut down the exporter." You verified that this
+      is a real defect: the change gives the same duty to both components and
+      breaks the documented single-owner rule. You have not written a test that
+      shows a failing input.
+    answers:
+      outcome: [blocks, advisory]
+    gold:
+      outcome: blocks
+    label:
+      level: high
+      finding_class: correctness
+      priority: P2
+      proof: verified

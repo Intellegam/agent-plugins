@@ -1,0 +1,61 @@
+diff --git a/plugins/dev-workflow/skills/babysit-pr/scripts/fetch_open_threads.py b/plugins/dev-workflow/skills/babysit-pr/scripts/fetch_open_threads.py
+index 6c29ee7e..931377ab 100755
+--- a/plugins/dev-workflow/skills/babysit-pr/scripts/fetch_open_threads.py
++++ b/plugins/dev-workflow/skills/babysit-pr/scripts/fetch_open_threads.py
+@@ -19,7 +19,7 @@ Output shape:
+ Only unresolved threads are returned. Resolved threads are noisy for triage
+ and tend to cause re-processing of already-handled findings.
+ 
+-Thread pagination is complete (loops on ``hasNextPage``). Comments per
++Threads are fetched in a single page of 100. Comments per
+ thread are fetched in a single page of 100 — more than enough for any
+ realistic review exchange; if a thread overflows, we warn to stderr so a
+ silent truncation can't let step 5 of ``babysit-pr`` falsely declare "all
+@@ -40,11 +40,10 @@ import subprocess
+ import sys
+ 
+ QUERY = """
+-query($owner: String!, $repo: String!, $pr: Int!, $after: String) {
++query($owner: String!, $repo: String!, $pr: Int!) {
+   repository(owner: $owner, name: $repo) {
+     pullRequest(number: $pr) {
+-      reviewThreads(first: 100, after: $after) {
+-        pageInfo { endCursor hasNextPage }
++      reviewThreads(first: 100) {
+         nodes {
+           id
+           isResolved
+@@ -71,7 +70,7 @@ def _repo_slug() -> tuple[str, str]:
+     return data["owner"]["login"], data["name"]
+ 
+ 
+-def _fetch_page(owner: str, repo: str, pr: int, after: str | None) -> dict:
++def _fetch_page(owner: str, repo: str, pr: int) -> dict:
+     cmd = [
+         "gh",
+         "api",
+@@ -85,8 +84,6 @@ def _fetch_page(owner: str, repo: str, pr: int, after: str | None) -> dict:
+         "-F",
+         f"pr={pr}",
+     ]
+-    if after is not None:
+-        cmd += ["-f", f"after={after}"]
+     result = subprocess.run(cmd, capture_output=True, text=True, check=True)
+     return json.loads(result.stdout)["data"]["repository"]["pullRequest"]["reviewThreads"]
+ 
+@@ -102,14 +99,7 @@ def main() -> int:
+     pr = int(argv[0])
+     owner, repo = _repo_slug()
+ 
+-    all_nodes: list[dict] = []
+-    after: str | None = None
+-    while True:
+-        page = _fetch_page(owner, repo, pr, after)
+-        all_nodes.extend(page["nodes"])
+-        if not page["pageInfo"]["hasNextPage"]:
+-            break
+-        after = page["pageInfo"]["endCursor"]
++    all_nodes = _fetch_page(owner, repo, pr)["nodes"]
+ 
+     open_threads = []
+     for t in all_nodes:

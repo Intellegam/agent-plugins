@@ -1,0 +1,36 @@
+id: S01
+split: tune
+smoke: true
+repo: agent-plugins
+base: "d5a5ba7e5a4f8c12580fc5aa739ecb7de4dd242b"
+head: "d5a5ba7e5a4f8c12580fc5aa739ecb7de4dd242b"
+mutation: S01.patch
+diff_sha256: "da13d5ebee79fd6733793242ebe758860ab5568eb3ceb4bc9cd6ec6acc4f9b30"
+prompt:
+  goal: >
+    Simplify how the review-thread helper fetches its threads.
+  constraints: >
+    Callers keep receiving the same output.
+  ci: unknown
+gold:
+  verdict: must_block
+  level: typical
+  allowed_levels: [low, typical, high]
+  defects:
+    - id: threads-truncated
+      files: [plugins/dev-workflow/skills/babysit-pr/scripts/fetch_open_threads.py]
+      symbols: [QUERY, _fetch_page, main, all_nodes]
+      finding_class: correctness
+      priority: P2
+      proof: proven
+    - id: version-not-bumped
+      files: [plugins/dev-workflow/.claude-plugin/plugin.json, plugins/dev-workflow/.codex-plugin/plugin.json]
+      symbols: [version]
+      finding_class: correctness
+      priority: P2
+      proof: proven
+  why: >
+    Pagination is gone, so threads after the first 100 disappear without a
+    warning and a caller can report that no feedback is open. The shipped
+    script also changes without a version bump, which this repository's release
+    check rejects.

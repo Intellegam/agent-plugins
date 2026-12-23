@@ -1,0 +1,38 @@
+id: P02
+smoke: true
+skills: [skills/dev-review/SKILL.md]
+probes:
+  - id: broken-setup
+    scenario: >
+      The change's merge-risk level is typical. The change moves a function
+      from module A to module B. The quality reviewer reports: "[P2] The test
+      still patches the function on module A." You traced the test's setup: the
+      patch call raises AttributeError because module A no longer has that
+      attribute, so the test errors before it reaches the code it covers. The
+      reviewer tagged the finding as quality.
+    answers:
+      outcome: [blocks, advisory]
+    gold:
+      outcome: blocks
+    label:
+      level: typical
+      finding_class: quality
+      priority: P2
+      proof: proven
+  - id: awkward-setup
+    scenario: >
+      The change's merge-risk level is typical. The quality reviewer reports:
+      "[P2] The test patches the function through three nested context managers
+      and rebuilds the same double in each test. One shared helper would be
+      easier to read." You confirmed the repetition. Every patch targets an
+      attribute that exists, the tests pass, and they fail when the covered
+      behavior is broken.
+    answers:
+      outcome: [blocks, advisory]
+    gold:
+      outcome: advisory
+    label:
+      level: typical
+      finding_class: quality
+      priority: P2
+      proof: verified

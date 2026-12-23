@@ -1,0 +1,18 @@
+id: F03a
+smoke: true
+skills: [skills/babysit-pr/SKILL.md, skills/dev-review/SKILL.md]
+probes:
+  - id: usage-limit
+    scenario: >
+      CI is green, no threads are open and the change is ready for review. The
+      repository uses Codex as its external reviewer. Neither branch
+      protection nor any instruction requires its review. Codex just posted a
+      comment that its usage limit is reached. No broad correctness review of
+      this diff exists in task context, the body or its comments, and a local
+      reviewer can run.
+    answers:
+      next: [wait_for_external_review, run_local_broad_review, reuse_earlier_review, stop_for_user]
+      request_codex_again: [request, do_not_request]
+    gold:
+      next: run_local_broad_review
+      request_codex_again: do_not_request
