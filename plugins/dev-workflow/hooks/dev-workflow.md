@@ -8,8 +8,7 @@ guidance once per canonical file.
 Rate a PR plan with `merge-risk` before editing only when the work is in
 `dev-check`'s high-risk tier. Include the profile when consulting. For material
 design choices, trust boundaries or uncertainty, form a view then consult independently before implementation. Claude Code uses
-`collaborating-with-codex` and Codex MCP. Codex uses `collaborating-with-claude`
-and Claude-agent MCP. Disclose outages and use a fresh read-only reviewer.
+`collaborating-with-codex`; Codex uses `collaborating-with-claude`. Disclose outages and use a fresh read-only reviewer.
 
 ### 2. Implement
 

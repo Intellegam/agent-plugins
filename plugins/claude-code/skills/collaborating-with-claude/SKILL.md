@@ -1,6 +1,6 @@
 ---
 name: collaborating-with-claude
-description: How to consult Claude Code as a second-opinion agent via the claude-agent MCP tools (claude, claude-reply, claude-result, claude-cancel). Use before brainstorming with Claude (aliases @claude, @claude-code), validating a plan, requesting an external code review, or any claude-agent tool call. Form your own analysis first and treat disagreement as signal. Consultations are read-only by default and run as the operator's own Claude Code; always pass cwd (repo root).
+description: How to consult Claude Code as a second-opinion agent. Use before brainstorming with Claude (aliases @claude, @claude-code), validating a plan, requesting an external code review, or starting any Claude session. Form your own analysis first and treat disagreement as signal.
 ---
 
 # Claude Code Collaboration Guidelines
@@ -11,86 +11,37 @@ they reach the user. You remain the primary agent and own the task; Claude
 supplies an independent critique, not task ownership. Critically evaluate its
 output — treat it as a second opinion, not an authority.
 
-Claude runs as the *operator's own* Claude Code: it loads their user and
-project configuration, plugins, skills, and MCP servers, and reads the repo you
-point it at. It does **not** see your conversation, your instructions, or your
-tool results — pass the task constraints and evidence explicitly in the prompt.
+Claude usually runs as the *operator's own* Claude Code, with their
+configuration, plugins, skills, and connected tools. It does **not** see your
+conversation, your instructions, or your tool results — pass the task
+constraints and evidence explicitly in the prompt.
 
-## Tools
+## Sessions
 
-- `claude` — Start a new session; returns after initialization (read-only by default, `writable: true` for file writes and commands)
-- `claude-reply` — Continue the same stable session; returns after the reply initializes (pass `cwd` when resuming after an MCP restart — it must match the session's original `cwd`)
-- `claude-result` — Get the latest turn status/result immediately
-- `claude-cancel` — Cancel the active turn on a session
+Use whatever tool you have to start or continue a Claude session: a connected MCP
+server, T3 Code, or another session runner. Its own description defines the
+parameters. On any of them:
 
-Always pass `cwd` (repo root) on `claude` so Claude loads the right project's
-configuration and memory.
-
-### Model selection
-
-`claude` and `claude-reply` accept family aliases (`fable`, `opus`, `sonnet`,
-`haiku`) and exact model/provider IDs.
-Use Fable for planning and discussion when a top-tier perspective is needed;
-prefer Opus for bounded implementation and reviews. Start a separate implementation
-session with the agreed plan, file scope, and validation requirements; set
-`writable: true` only when edits or commands are authorized. Keep the Fable
-conversation for follow-up discussion that benefits from its context.
-
-```text
-claude({ prompt: "Review this plan...", cwd: "/repo", model: "fable" })
-claude({ prompt: "Implement the agreed change in src/parser.js...", cwd: "/repo", model: "opus", writable: true })
-```
-
-The CLI resolves the family using its runtime, provider, and configuration;
-aliases do not guarantee the newest release on an old runtime or override a
-configured family mapping. New sessions use an explicit `model`, then
-`CLAUDE_CODE_MCP_MODEL`, then the shipped `opus` default. On new sessions only,
-`inherit` omits the model override and uses operator settings. Replies inherit
-the last requested selection while the server remembers it; an explicit concrete
-model switches it. `inherit` is rejected on replies. After an MCP restart, pass `model` again to retain the
-selection, or the CLI uses its normal defaults. This does not grant write access.
-
-The result's `model` is the latest observed serving model, not the requested
-family. It starts as `null` and updates from SDK initialization and assistant
-responses, including fallback responses. Use it to verify routing.
-
-### Session lifecycle
-
-`claude` and `claude-reply` wait for Claude's initialization handshake (normally
-about 0.3–3 seconds, with a 30-second safety bound), then return the same stable
-native `sessionId` while the answer continues in the background. A startup
-failure or handshake timeout returns a tool error instead of a false session
-handle. Poll results while doing useful local work, collect the terminal result
-before synthesizing, and cancel sessions you no longer need.
-
-```text
-claude({ prompt: "Complex analysis...", cwd: "/repo" })
-→ { sessionId: "019a...", status: "running", done: false }
-
-claude-result({ sessionId: "019a..." })
-→ { sessionId: "019a...", status: "succeeded", output: "...", done: true }
-```
-
-The same `sessionId` is used with `claude-reply`, `claude-result`, and
-`claude-cancel`; there is no separate task or turn identifier.
-
-Snapshots include `contextTokens` (latest observed request's input tokens,
-including cached input; null until observed, not exact post-turn fullness) and
-`compactedThisTurn` (an observed compact boundary in this turn). Both reset on
-each reply; neither reports cache freshness or subscription usage. Include a
-short handoff when a fresh session needs prior conclusions.
-
-Multiple independent sessions can run in parallel — useful when separate
-perspectives (e.g. a correctness pass and a security pass) improve coverage.
+- Run in the repository root, so Claude loads the right project's configuration.
+- Choose the model explicitly: Fable for planning and discussion that need a
+  top-tier perspective, Opus for bounded implementation and reviews. Set it
+  again when resuming if the tool may not retain it, and check which model
+  served the session when the tool reports it.
+- Implement in a separate session with the agreed plan, file scope, and
+  validation requirements. Keep the planning session for follow-ups.
+- Run independent perspectives in parallel. Do useful local work meanwhile,
+  collect each final result before synthesizing, and cancel sessions you no
+  longer need.
+- Tell the session not to delegate or consult other agents unless the task needs
+  it.
+- If no tool can reach Claude, say so. Never imply that Claude took part.
 
 ## Code review
 
-There is no dedicated review tool. Ask for reviews through `claude` with a
-structured prompt — and remember that read-only Claude has **no shell**, so it
-cannot run `git diff` itself. Either paste the diff into the prompt, or name
-the exact files and the comparison context; Claude can read files in the repo
-but not compare revisions. Do not enable `writable` merely so Claude can run
-git commands.
+Ask for reviews with a structured prompt. Read-only Claude may have **no
+shell**, so it cannot run `git diff` itself: paste the diff into the prompt, or
+name the exact files and the comparison context. Do not grant write access
+merely so Claude can run git commands.
 
 Ask for structured findings: ordered by severity, with file/line evidence, and
 claims labeled verified vs. inferred. Example:
@@ -109,28 +60,21 @@ too. Verify claims against the code before acting.
 
 ## Prompting Claude
 
-- **Open-ended exploration** — keep prompts broad when you want Claude to surface things you didn't think to ask about.
-- **Scoped tasks** — state the concrete job, what "done" looks like, and constraints. Use XML blocks (`<task>`, `<output_contract>`, `<grounding_rules>`, `<verification>`) when the prompt has multiple concerns.
-- **Avoid anchoring**: share context and constraints, not your conclusions. Let Claude form its own view first; compare afterwards.
+- **Brief Opus 5.6 by outcome:** state a concise goal, success criteria, and key constraints. Let it choose the approach; don't script step-by-step instructions.
+- **Structure only when needed:** use XML blocks (`<task>`, `<output_contract>`, `<grounding_rules>`, `<verification>`) when the prompt has multiple concerns.
+- **Avoid anchoring:** share context and constraints, not your conclusions. Compare views afterwards.
 - Don't mix unrelated tasks in one session — split them.
 
 ## Read-only vs. writable
 
-Sessions are read-only by default: Claude's built-in mutation tools (file
-writes, shell, subagents) are blocked. Two caveats:
-
-- Read-only blocks *built-in* mutations, **not** the operator's non-bridge MCP
-  tools — those stay available and may have side effects. Agent-bridge MCP
-  servers are unavailable to prevent nested agent sessions. When it matters,
-  prohibit external actions explicitly in the prompt.
-- `writable` is set at session creation (`claude`, not `claude-reply`) and
-  held in memory — a session resumed after an MCP server restart is read-only
-  again regardless of how it started.
+Default to read-only. It may not cover the operator's connected tools, which can
+have side effects: when it matters, prohibit external actions in the prompt.
+Check that a resumed session still has the access you expect.
 
 Keep Claude read-only while you are editing files yourself; two agents
-mutating the same tree concurrently is asking for conflicts. Grant
-`writable: true` only for a clear need, and always bound it in the prompt:
-which files may change, which commands may run.
+mutating the same tree concurrently is asking for conflicts. Grant write access
+only for a clear need, and always bound it in the prompt: which files may
+change, which commands may run.
 
 Well-scoped writable prompts:
 
@@ -141,8 +85,8 @@ Well-scoped writable prompts:
 
 - Form your own analysis first, then consult — independent perspectives are the point
 - Treat disagreement as signal: when Claude's view conflicts with yours, resolve it with evidence, not seniority
-- Start a fresh session at meaningful task or topic boundaries; use
-  `claude-reply` only for tightly related follow-ups that benefit from exact
-  conversational continuity
+- Start a fresh session at meaningful task or topic boundaries, with a short
+  handoff when it needs prior conclusions; continue one only for tightly
+  related follow-ups
 - Synthesize conclusions — present a joint recommendation, not raw Claude output
 - Match effort to complexity — skip the consult for trivial changes
