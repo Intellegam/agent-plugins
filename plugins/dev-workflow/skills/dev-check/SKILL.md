@@ -6,8 +6,7 @@ description: Run repo checks before commit or on request.
 # Pre-Commit Checks
 
 Use the nearest applicable repo instructions. If checks are missing, report
-the gap and point to `dev-workflow:setup`. Repair only regressions introduced
-by this change and rerun affected checks.
+the gap and point to `dev-workflow:setup`.
 
 ## Scale to the Change
 
@@ -23,8 +22,8 @@ When in doubt, go one tier up. A merge-risk level changes the review budget in
 `dev-review`, not this check scope.
 
 Use check-only equivalents from CLI help for commands that write files.
-Keep the declared scope, defaulting to repository-wide. Apply repairs only to
-task-owned files. Report blockers and unrelated failures.
+Keep the declared scope, defaulting to repository-wide. Repair only regressions
+introduced by this change, in task-owned files, and rerun affected checks.
 
 ## Drift Guard
 
@@ -37,9 +36,8 @@ Either way, report the declared checks as **stale** — visibly, before any comm
 
 ## Output
 
-Summarize checks actually run and what was fixed. Distinguish passed, failed,
-and skipped or blocked checks; report drift and unrelated failures explicitly.
+Report checks that passed, failed, or were skipped or blocked, what was fixed,
+and any drift or unrelated failures.
 
-## Next Step
-
-When all checks pass, continue to `dev-review` unless the user asked for checks only. State the transition and proceed.
+If the user asked for checks only, stop here. Otherwise continue to `dev-review`
+when all checks pass.

@@ -6,30 +6,22 @@ description: Rate PR plans and diffs. Write and refresh PR cards.
 # Merge Risk
 
 An independent reviewer rates each PR's diff once; the result opens the PR body
-as the PR card. High-risk work is also rated on the plan, before code exists;
-that baseline shows whether the work got riskier than planned.
-
-Use it for every PR except branch promotions, which carry already-reviewed
-work.
+as the PR card. High-risk work is also rated on the plan, as the baseline for
+drift. Skip branch promotions, which carry already-reviewed work.
 
 ## Reviewer
 
 The canonical contract is `references/merge-risk-reviewer.md`. Read the shared
 sub-agent model policy at `../../references/sub-agent-model-policy.md` before
-launching it.
+launching it. Launch the `dev-merge-risk-reviewer` agent in Claude Code or a
+`spawn_agent` worker given the contract's resolved absolute path in Codex, under
+the same target, read-only, no-delegation and fail-closed rules as
+`dev-review`'s Host Adapters.
 
-- **Claude Code**: launch the `dev-merge-risk-reviewer` agent and pass the
-  target as `dev-review`'s Claude Code adapter does: it has no shell.
-- **Codex**: `spawn_agent` a read-only worker with an explicit permitted model;
-  pass the resolved absolute contract path and the exact diff target, and
-  require fail-closed loading. Tell it not to delegate.
-
-Use a fresh reviewer for each rating. Give it the mode, the goal, and the task
-source (issue, report, or request text). It never receives the author's
-argument that the change is safe, the proportionality gate's output or the size
-ledger. It cannot fetch CI itself: include check results for the assessed
-commit, when any exist. Its rating is a hand-off to
-you, never stored as data in the PR.
+Use a fresh reviewer for each rating. Give it the mode, the goal, the task
+source (issue, report, or request text) and any check results for the assessed
+commit, which it cannot fetch itself. It never receives the author's argument
+that the change is safe, the proportionality gate's output or the size ledger.
 
 ## 1. Plan Mode
 
@@ -56,17 +48,14 @@ committed diff adds a material change as Freshness below defines; then rate agai
 If the reviewer cannot run or returns invalid output, write the card unrated as
 the spec describes and say in its Merge risk section that no rating was
 produced; on a refresh, leave a rated card as it is and report the failure
-instead. Never fill in verdicts yourself.
-
-Only the reviewer sets verdicts; never edit its rows to look better.
+instead. Only the reviewer sets verdicts: never fill them in or edit them.
 
 ## 3. PR Card
 
-The main agent writes the PR title and body, card included, from the spec at
-`../../references/pr-card.md`; the reviewer supplies only the rating. Write the
-card when opening the PR. On creation and refresh, check `## Design changes`
-against the full PR diff and put it immediately before Touches. Include it
-even on an unrated card without Touches.
+The main agent writes the PR title and body, card included, when opening the PR,
+from the spec at `../../references/pr-card.md`; the reviewer supplies only the
+rating. On creation and refresh, check `## Design changes` against the full PR
+diff, on an unrated card too.
 
 ### Risk checklist
 
@@ -75,9 +64,6 @@ outstanding steps on the existing card, even without drift. Attempt everything
 reasonably possible within your authority. Respect after-merge timing. Record
 what ran and passed, or the specific blocker, as the card spec shows. A failed
 check stays open with the failure until fixed and verified.
-
-Completed steps are recorded as evidence on the checklist; they do not change
-the level or prompt a new rating.
 
 ### Freshness
 
@@ -92,9 +78,10 @@ when the changes since then are material, meaning they add one of these:
 - an API or other contract change
 - a different base branch
 
-Never rate again for flaky CI reruns, clean rebases, lint-only fixes or
-docs-only edits. Any other commit, review fixes included, keeps the rating too:
-move `head` and `base` forward and recount as the card spec describes.
+Never rate again for flaky CI reruns, clean rebases, lint-only fixes, docs-only
+edits or completed checklist steps, which never change the level. Any other
+commit, review fixes included, keeps the rating too: move `head` and `base`
+forward and recount as the card spec describes.
 
 To update a body: fetch the latest body, replace only the managed region, and
 write once. Reread the body just before writing; if it changed, redo the

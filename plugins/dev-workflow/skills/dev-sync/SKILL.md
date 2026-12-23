@@ -18,26 +18,15 @@ Read and apply the shared sub-agent model policy at
 
 ## Canonical Sync Contract
 
-The non-invokable reviewer contract is `references/sync-reviewer.md` adjacent to this skill. Read it completely before a self-check; for a delegated review, resolve its absolute path and require the reviewer to do the same. Fail closed: if the reference cannot be loaded, stop and report the path/error rather than perform a generic review.
+The contract is `references/sync-reviewer.md` beside this skill. Read it completely before a self-check. Fail closed: whoever applies it stops and reports the path and error if it cannot be loaded, rather than perform a generic review.
 
-### Claude Code adapter
+- **Claude Code**: launch the `dev-sync-reviewer` agent with the goal, complete target, and Review Inputs.
+- **Codex**: `spawn_agent` a read-only worker, told not to delegate, with the resolved absolute contract path to read first, goal, exact target, changed and untracked paths, and Review Inputs. It inspects the shared checkout directly.
 
-Launch the thin `dev-sync-reviewer` agent with the goal, complete target, and Review Inputs. Its wrapper loads the canonical reference through `${CLAUDE_PLUGIN_ROOT}`.
-
-### Codex adapter
-
-Use `spawn_agent` with a read-only/no-delegation task. Pass the resolved absolute sync-reference path, goal, exact target, changed and untracked paths, and Review Inputs. Let it inspect the shared checkout directly.
-
-If delegation is unavailable, perform the same contract directly and state the fallback.
-
-Apply clear findings within the requested scope.
+If delegation is unavailable, perform the same contract directly and state the fallback. Apply clear findings within the requested scope.
 
 ## Recheck After Edits
 
 If review or sync changes any file after the last `dev-check`, rerun all Required Checks plus newly matching Situational Checks. Do not commit post-check edits without validation.
 
-## Commit/Push/PR
-
-Run `dev-review`'s Proportionality Gate first. Push only to feature branches, never to the default or protected branches;
-force-push only with `--force-with-lease`. After creating a PR, handle the top-level Code Tour phase and continue to
-`babysit-pr`; tour publication has its own authorization boundary.
+Then run `dev-review`'s Proportionality Gate before any commit, push or PR.

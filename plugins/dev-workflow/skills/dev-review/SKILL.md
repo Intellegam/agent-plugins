@@ -5,20 +5,15 @@ description: Review code and tests on request or before push or PR.
 
 # Code Review
 
-Run risk-scaled, multi-perspective review. During validation of an authorized implementation, fix verified issues directly. For review-only requests, report findings without editing; the fix actions below apply only within an authorized implementation.
-
-This skill is the middle of `dev-check` → `dev-review` → `dev-sync`; its Proportionality Gate runs after `dev-sync`. Invoke workflow skills through the host's skill selector: `/dev-workflow:<name>` in Claude Code or `$dev-workflow:<name>` in Codex.
+During validation of an authorized implementation, fix verified issues directly. For review-only requests, report findings without editing; the fix actions below apply only within an authorized implementation.
 
 ## Choose the Review Target Once
 
 Choose one target and pass the identical complete target to every reviewer:
-
-- **Uncommitted**: staged, unstaged, and untracked files
-- **Base branch**: the merge-base diff against the resolved upstream/base branch
-- **Commit**: one named commit
-
-For work that will become a PR, use the complete prospective PR diff: the base
-branch diff plus any uncommitted and untracked files.
+uncommitted work (staged, unstaged and untracked), the merge-base diff against
+the resolved base branch, or one named commit. For work that will become a PR,
+use the complete prospective PR diff: the base branch diff plus any uncommitted
+and untracked files.
 
 Inventory untracked files explicitly. Do not mutate the index merely to expose them. Paste their content into Claude reviewer prompts when practical; for Codex reviewers, name the paths and require direct inspection.
 
@@ -62,7 +57,7 @@ Reuse the tier chosen by `dev-check`; otherwise choose it now.
 | **normal** | 2–3 | One broad correctness review plus 1–2 relevant specialists |
 | **high-risk** | 5 | One broad correctness review plus four independent risk-focused specialists |
 
-The main agent chooses specialist focus from structural simplicity plus lean cleanup, quality/tests, applicable repository-specific reviewers, existing-pattern reuse, external API verification, observability, security, or other change-specific risks. Always include a broad/unscoped review, except for that prose-only tiny case. Focus directs attention; it never partitions files. Every reviewer examines the complete target.
+The main agent chooses specialist focus from structural-and-lean, quality/tests, applicable repository-specific reviewers, and the change's own risks. Always include a broad/unscoped review, except for that prose-only tiny case. Focus directs attention; it never partitions files. Every reviewer examines the complete target.
 
 Prioritize an applicable repository-specific reviewer when its declared trigger matches. For high-risk work, include both structural-and-lean and quality unless a stronger repository-specific risk displaces one; fill remaining slots with independent focused reviews. Whenever the target adds, changes, or removes tests, or changes a material contract without touching tests, include the quality reviewer at every tier for its test-value verdicts (see Test-Value Verdicts); it cannot be displaced then. Once the PR has its verdicts, tests alone no longer require this reviewer.
 
@@ -71,8 +66,7 @@ Prioritize an applicable repository-specific reviewer when its declared trigger 
 When the work has a merge-risk level (a high-risk plan's baseline, or the diff
 rating once it exists), it sets the review budget in place of the tier; the tier
 still sets `dev-check`'s scope. Until there is a level, the tier stands in for
-it: tiny is low, normal is typical, high-risk is high. More rounds buy safety
-where a mistake is costly, not polish.
+it: tiny is low, normal is typical, high-risk is high.
 
 | Level | Panel | Fresh final gates |
 | --- | --- | --- |
@@ -89,26 +83,21 @@ reviewers that already ran are not repeated.
 
 When the change will be published as a PR, run the `merge-risk` skill's diff
 mode on the same target after the initial panel's fixes are in, before the final
-gate; it does not count toward the panel. When the PR already has a rating, that
-skill's Freshness rule decides whether to rate again. It is the one reviewer
-that receives the plan's baseline profile, when there is one. Handle its drift
-list as that skill describes, inside this review loop. Work through its risk checklist even without drift.
-When its level calls for a bigger panel than the one that ran, with or without
+gate; it does not count toward the panel. That skill governs re-rating, drift
+and the risk checklist. Only its reviewer receives the plan's baseline profile.
+When the level calls for a bigger panel than the one that ran, with or without
 a plan, run the added slots before the final gate.
 
 ## Internal Reviewer Contracts
 
-Reviewer contracts are non-invokable reference files adjacent to this skill:
+The contracts are `structural-lean-reviewer.md`, `quality-reviewer.md` and the
+fallback `correctness-reviewer.md` in this skill's `references/`. Beside them,
+`comparison-bar.md` is the parity bar for every code reviewer in the panel and
+final gates except structural-and-lean. The correctness and quality contracts
+load it; paste its content into every other one's prompt (`codex-review`
+sessions, `$review-agent`, repository-specific reviewers).
 
-- `references/structural-lean-reviewer.md`
-- `references/quality-reviewer.md`
-- `references/correctness-reviewer.md` (fallback)
-- `references/comparison-bar.md`: the parity bar for every code reviewer in the
-  panel and final gates except structural-and-lean. The correctness and quality
-  contracts load it; paste its content into every other one's prompt
-  (`codex-review` sessions, `$review-agent`, repository-specific reviewers).
-
-Resolve their absolute paths from this skill's directory. Every delegated specialist must read its complete contract before reviewing. Make loading fail closed: if the reference cannot be read, the reviewer must stop and report the path/error instead of performing a generic review.
+Resolve their absolute paths. Every delegated specialist must read its complete contract before reviewing and fail closed: if it cannot be read, stop and report the path/error instead of performing a generic review.
 
 ## Host Adapters
 
@@ -146,6 +135,8 @@ Reviewer findings are hypotheses. Before fixing a behavioral claim, prove or dis
 
 Verify `beyond-parity` tags and sibling and cost claims like any other claim.
 
+Before fixing or reviewing further, inspect findings as a set. If several cluster around the same abstraction, data flow, or repeatedly patched area, stop patch stacking: name the root cause, evaluate a structural fix, and prefer deletion/refactoring when tests already pass.
+
 ### Blocking Bar
 
 The merge-risk level decides which verified findings block the PR.
@@ -172,10 +163,6 @@ tests, put every open test decision into one question per PR. Apply the answer
 to the rest of the PR; without one, keep the tests as they are, report the open
 decision and do not ask again.
 
-## Root-Cause Reflection
-
-Before fixing and before further review, inspect findings as a set. If several cluster around the same abstraction, data flow, or repeatedly patched area, stop patch stacking. Name the root cause, evaluate a structural fix, and prefer deletion/refactoring when tests already pass.
-
 ## Bounded Re-Review
 
 Do not rerun the full panel after every fix.
@@ -193,9 +180,8 @@ Report what was fixed, decisions still needed, root-cause concerns, reviewer par
 ## Proportionality Gate
 
 After `dev-sync` and before a PR is called ready, make one subtraction pass
-over each PR's final diff and, for a stack, over the combined diff. Review
-rounds only add; this pass takes the excess back out. Its cuts do not reopen
-the review loop.
+over each PR's final diff and, for a stack, over the combined diff. Its cuts do
+not reopen the review loop.
 
 - **Who**: a self-check against the structural-and-lean contract's Pass 2.
   Launch an independent structural-and-lean reviewer, as Host Adapters
