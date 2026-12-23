@@ -247,6 +247,8 @@ class Runner(unittest.TestCase):
 
     def test_command_line_guards(self):
         for argv, code in ((["--help"], 0), ([], 2), (["--tier", "smoke", "--max-usd", "0"], 2),
+                           (["--tier", "smoke", "--max-usd", "nan"], 2),
+                           (["--tier", "smoke", "--max-usd", "inf"], 2),
                            (["--dry-run", "--tier", "smoke"], 2)):
             with self.subTest(argv=argv), self.assertRaises(SystemExit) as caught, \
                     contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):

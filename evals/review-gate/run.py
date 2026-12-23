@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -389,7 +390,7 @@ def parse_args(argv: list) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.dry_run == bool(args.tier):
         parser.error("choose either --dry-run or --tier")
-    if args.tier and args.max_usd <= 0:
+    if args.tier and (not math.isfinite(args.max_usd) or args.max_usd <= 0):
         parser.error("--tier needs a positive --max-usd")
     if args.repeats < 1:
         parser.error("--repeats must be at least 1")
