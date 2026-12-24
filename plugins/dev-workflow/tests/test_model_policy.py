@@ -8,6 +8,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 DEV_WORKFLOW = ROOT / "plugins" / "dev-workflow"
+REVIEWER_LAUNCH = re.compile(
+    r"spawn_agent|\b(?:launch|spawn|us|delegat)(?:e?s|e?d|e|ing)?\b"
+    r"[^.]*?\b(?:reviewers?|review\s+sub-agents?|read-only\s+review)\b"
+    r"|\bfresh\b[^.]*?\breview",
+    re.I,
+)
 
 
 class SubAgentModelPolicyTests(unittest.TestCase):
@@ -22,15 +28,16 @@ class SubAgentModelPolicyTests(unittest.TestCase):
         ).stdout
         self.assertIn(policy, injected)
 
-        for relative in (
-            "skills/dev-review/SKILL.md",
-            "skills/dev-sync/SKILL.md",
-            "skills/merge-risk/SKILL.md",
-            "skills/promote/SKILL.md",
-            "skills/setup/SKILL.md",
-        ):
-            with self.subTest(path=relative):
-                skill_path = DEV_WORKFLOW / relative
+        launching = {
+            path.parent.name
+            for path in DEV_WORKFLOW.glob("skills/*/SKILL.md")
+            if REVIEWER_LAUNCH.search(path.read_text())
+        }
+        self.assertLessEqual({"babysit-pr", "dev-review", "dev-sync", "merge-risk", "promote"}, launching)
+        # setup launches nothing but picks the model of generated reviewer wrappers.
+        for skill in sorted(launching | {"setup"}):
+            with self.subTest(skill=skill):
+                skill_path = DEV_WORKFLOW / "skills" / skill / "SKILL.md"
                 content = skill_path.read_text()
                 reference = "../../references/sub-agent-model-policy.md"
                 self.assertIn(reference, content)
@@ -40,12 +47,34 @@ class SubAgentModelPolicyTests(unittest.TestCase):
         reference = "references/implementation-bar.md"
         self.assertTrue((DEV_WORKFLOW / reference).read_text().strip())
         for path in ("agents/dev-coder.md", "hooks/dev-workflow.md"):
-            self.assertIn(reference, (DEV_WORKFLOW / path).read_text())
+            self.assertIn(f"`${{CLAUDE_PLUGIN_ROOT}}/{reference}`", (DEV_WORKFLOW / path).read_text())
 
-        quality = DEV_WORKFLOW / "skills/dev-review/references/quality-reviewer.md"
         link = "../../../" + reference
-        self.assertIn(f"`{link}`", quality.read_text())
-        self.assertEqual((quality.parent / link).resolve(), DEV_WORKFLOW / reference)
+        for name in ("quality-reviewer.md", "structural-lean-reviewer.md"):
+            reviewer = DEV_WORKFLOW / "skills/dev-review/references" / name
+            self.assertIn(f"`{link}`", reviewer.read_text())
+            self.assertEqual((reviewer.parent / link).resolve(), DEV_WORKFLOW / reference)
+
+    def test_reviewers_can_resolve_the_comparison_bar(self):
+        references = DEV_WORKFLOW / "skills/dev-review/references"
+        self.assertTrue((references / "comparison-bar.md").read_text().strip())
+        for name in ("quality-reviewer.md", "correctness-reviewer.md"):
+            with self.subTest(reviewer=name):
+                self.assertIn("`comparison-bar.md`", (references / name).read_text())
+
+    def test_subagent_hook_skips_reviewers_and_coders(self):
+        hooks = json.loads((DEV_WORKFLOW / "hooks" / "hooks.json").read_text())["hooks"]
+        matchers = [entry["matcher"] for entry in hooks["SubagentStart"]]
+
+        def matches(agent):
+            return any(re.search(matcher, agent) for matcher in matchers)
+
+        for agent in ("general-purpose", "claude"):
+            self.assertTrue(matches(agent), agent)
+        packaged = {path.stem for path in DEV_WORKFLOW.glob("agents/*.md")}
+        self.assertLessEqual({"dev-coder", "dev-quality-reviewer"}, packaged)
+        for agent in packaged | {f"dev-workflow:{name}" for name in packaged} | {"", "worker", "claude-code-guide"}:
+            self.assertFalse(matches(agent), agent)
 
     def test_catalog_descriptions_fit_session_budget(self):
         for path in [*DEV_WORKFLOW.glob("agents/*.md"), *DEV_WORKFLOW.glob("skills/*/SKILL.md")]:
@@ -56,7 +85,6 @@ class SubAgentModelPolicyTests(unittest.TestCase):
     def test_configured_hooks_return_plain_session_and_json_subagent_context(self):
         hooks = json.loads((DEV_WORKFLOW / "hooks" / "hooks.json").read_text())["hooks"]
         env = {**os.environ, "CLAUDE_PLUGIN_ROOT": str(DEV_WORKFLOW)}
-        self.assertIsNotNone(re.fullmatch(hooks["SubagentStart"][0]["matcher"], "general-purpose"))
 
         def run(event):
             command = hooks[event][0]["hooks"][0]["command"]
@@ -66,6 +94,8 @@ class SubAgentModelPolicyTests(unittest.TestCase):
 
         plain = run("SessionStart")
         self.assertIn("<dev-workflow>", plain)
+        self.assertIn(f"`{DEV_WORKFLOW}/references/implementation-bar.md`", plain)
+        self.assertNotIn("${CLAUDE_PLUGIN_ROOT}", plain)
         self.assertEqual(
             json.loads(run("SubagentStart")),
             {

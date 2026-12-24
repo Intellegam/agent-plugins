@@ -4,14 +4,17 @@
 # matcher intentionally excludes generic Codex sub-agents.
 # Claude Code adds plain stdout to context only for SessionStart, so the
 # SubagentStart hook passes `subagent-start` to get additionalContext JSON.
+# Neither host expands variables in hook output, so fill in the plugin root here.
 cat > /dev/null  # drain stdin
-files=("$(dirname "$0")/../references/sub-agent-model-policy.md" "$(dirname "$0")/dev-workflow.md")
+root=$(CDPATH= cd "$(dirname "$0")/.." && pwd) || exit 1
+text=$(cat "$root/references/sub-agent-model-policy.md" "$root/hooks/dev-workflow.md" && printf x) || exit 1
+text=${text%x}
+placeholder='${CLAUDE_PLUGIN_ROOT}'
+text=${text//"$placeholder"/"$root"}
 if [ "${1:-}" != subagent-start ]; then
-  cat "${files[@]}"
+  printf '%s' "$text"
   exit 0
 fi
-text=$(cat "${files[@]}" && printf x) || exit 1
-text=${text%x}
 text=${text//\\/\\\\}
 text=${text//\"/\\\"}
 text=${text//$'\n'/\\n}
