@@ -25,6 +25,19 @@ Use check-only equivalents from CLI help for commands that write files.
 Keep the declared scope, defaulting to repository-wide. Repair only regressions
 introduced by this change, in task-owned files, and rerun affected checks.
 
+## Run the Full Suite Once
+
+The full test suite, or a single command that includes it, runs once per push:
+on the final revision, after review and sync edits. Until then run format,
+lint, type checks and the tests that cover the change, and say that the full
+suite is still due. Run it again only when a non-prose file changed since it
+last passed.
+
+Only the agent that owns the PR runs it. Workers and reviewers run targeted
+checks and report that, unless a specific finding needs the full suite. Never
+start a second full run beside one that is still going. If a check fails while
+the machine is overloaded, rerun only that test before judging it.
+
 ## Drift Guard
 
 Check CI workflows and manifest tasks. If CI gates a check that repository guidance does not list:
