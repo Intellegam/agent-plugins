@@ -184,7 +184,8 @@ not reopen the review loop.
   Test-Value Verdicts, getting them now if no reviewer gave them. Fill a
   missed-risk gap only under the `real-fix` test rule above.
 - **Act**: cut each concrete excess or justify keeping it in one line, fix
-  prose the cuts make false, and rerun the checks the cuts affect. A cut to
+  prose the cuts make false, and rerun the checks the cuts affect. Then run the
+  full suite if `dev-check` left it due. A cut to
   trust-boundary or security code gets a bounded follow-up from the final-gate
   reviewer. When a cut changes behavior on an open PR, refresh its card under
   the `merge-risk` skill's Freshness rule.
