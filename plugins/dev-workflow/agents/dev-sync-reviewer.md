@@ -1,6 +1,6 @@
 ---
 name: dev-sync-reviewer
-description: Reviews the prose a change touches (docs, guides, skills, docstrings, comments) for hygiene and accuracy; most findings are deletions. Provide goal and scope. Invoked by the dev-workflow:dev-sync skill.
+description: Check prose accuracy and duplication.
 tools: ["Read", "Grep", "Glob", "Skill"]
 model: opus
 color: yellow

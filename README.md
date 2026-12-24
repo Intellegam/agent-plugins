@@ -11,7 +11,7 @@ and OpenAI Codex where their extension surfaces overlap.
 
 ### codex
 
-OpenAI Codex collaboration MCP server for brainstorming, plan validation, and code review with an external AI agent.
+Consult OpenAI Codex as an external AI agent for brainstorming, plan validation, and code review.
 
 **Includes:**
 
@@ -37,10 +37,10 @@ Cross-host org development workflow for Claude Code and Codex: a setup consultan
 - Claude-only SubagentStart matcher — injects the workflow into implementation-capable `general-purpose`/`claude` agents without affecting reviewers; generic Codex sub-agents are intentionally excluded
 - `setup` skill — inspects a repo, recommends checks/reviewers with evidence, configures applicable `AGENTS.md`/`CLAUDE.md`, and generates thin Claude/Codex wrappers for recommended repo-specific reviewers
 - `update-dependencies` skill — discovers package-manager domains, audits constraints and release impact, and performs risk-grouped updates using repository policy and checks
-- `dev-check`, `dev-review`, `dev-sync` skills — cross-host, risk-tiered validation with 1/2–3/5 independent reviews, targeted re-review, up to two fresh broad final-gate cycles, finding-producing reviewers held to the closest existing code path's rigor, and a final proportionality gate that subtracts excess from the final diff and tracks size by source, tests, docs and generated files; a merge-risk level, when there is one, sets the review budget so low and typical changes stop sooner
+- `dev-check`, `dev-review`, `dev-sync` skills — cross-host, risk-tiered validation with 1/2–3/5 independent reviews, targeted re-review, up to two fresh broad final-gate cycles, finding-producing reviewers held to the closest existing code path's rigor, and a final proportionality gate that subtracts excess from the final diff and tracks size by source, tests, docs and generated files; a merge-risk level, when there is one, sets the review budget and the blocking bar, so low and typical changes stop sooner and treat quality and structural findings as advisory; `dev-sync` delegates only for high-risk work
 - Optional Code Tour phase — after PR creation, delegates reviewer walkthroughs to the separately installed `code-tour` plugin when requested or required by repository guidance
-- `merge-risk` skill — an independent reviewer rates merge risk (alignment, impact per package or area, verification, rollback, error detection) on the plan and again on the diff, steers implementation only when the work got riskier than planned, and supplies the rating for the PR card that the main agent writes from `plugins/dev-workflow/references/pr-card.md` (risk and priority pills, two to four summary lines such as Problem/Fix/How, Mermaid visual, evidence, merge-risk table, size by kind with growth since the first review, a fold per touched area with an absolute size bar, and a Linear risk badge block) at the top of every PR body except branch promotions, plus a compact markdown chat card in the agent's replies
-- `babysit-pr` skill — one shared event-driven PR policy plus non-invokable Claude Code/Codex host adapters; it verifies and automatically replies to clear feedback, watches reviews, comments, mergeability, pushes, and CI, and continues until the PR closes or needs a user decision
+- `merge-risk` skill — an independent reviewer rates merge risk (alignment, impact per package or area, verification, rollback, error detection) once on the diff, and first on the plan for high-risk work, rates again only after a material change, and supplies the rating for the PR card that the main agent writes from `plugins/dev-workflow/references/pr-card.md` (risk and priority pills, two to four summary lines such as Problem/Fix/How, Mermaid visual, evidence, merge-risk table, risk checklist with evidence or blockers, size by kind with growth since the first review, a `## Design changes` section, a fold per touched area with an absolute size bar, and a Linear risk badge block) at the top of every PR body except branch promotions, plus a compact markdown chat card in the agent's replies
+- `babysit-pr` skill — one shared event-driven PR policy plus non-invokable Claude Code/Codex host adapters; it verifies and automatically replies to clear feedback, falls back to a local review when the external reviewer is unavailable, watches reviews, comments, mergeability, pushes, and CI, and continues until the PR closes or needs a user decision
 - `promote` skill — prepares, gates, and directly merges branch-promotion PRs once an explicitly requested promotion passes its gates (assessment and PR-only requests do not merge), then verifies the conditional release outcome from GitHub evidence
 - One canonical internal reference per structural-and-lean, quality, merge-risk, correctness-fallback, and sync reviewer; Claude agents are thin wrappers and Codex sub-agents load the same references
 - Explicit economical sub-agent selection, with Astra and Fable prohibited for review sub-agents unless the user authorizes that model for the review
@@ -91,20 +91,7 @@ codex plugin marketplace add Intellegam/agent-plugins
 
 Then install `claude-code`, `dev-workflow`, and `code-tour` from the Plugins Directory in ChatGPT Work or Codex. The collaboration skill is `$claude-code:collaborating-with-claude`; workflow entrypoints are `$dev-workflow:setup`, `$dev-workflow:update-dependencies`, `$dev-workflow:dev-check`, `$dev-workflow:dev-review`, `$dev-workflow:dev-sync`, `$dev-workflow:merge-risk`, `$dev-workflow:babysit-pr`, and `$dev-workflow:promote`; code tours use `$code-tour:code-tour`.
 
-Manual fallback without the plugin system: add the MCP server directly to `~/.codex/config.toml` — snippet in the [claude-code-mcp README](https://github.com/Intellegam/claude-code-mcp#installation).
-
-## Versioning
-
-**Claude Code plugins** — bump the version in both places and keep them in sync:
-
-1. `plugins/<name>/.claude-plugin/plugin.json` - source of truth
-2. `.claude-plugin/marketplace.json` - for discovery/updates
-
-**Codex plugins** — only `plugins/<name>/.codex-plugin/plugin.json` carries a version; `.agents/plugins/marketplace.json` entries are unversioned.
-
-**Dual-host plugins** — keep `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and the Claude marketplace entry on the same release version.
-
-Use semantic versioning (MAJOR.MINOR.PATCH). Plugin versions are their own release stream — a skill or config change still requires a plugin version bump, independent of the referenced MCP server's version.
+Without the plugin, use any available Claude session runner, such as a connected MCP server or T3 Code.
 
 ## Documentation
 

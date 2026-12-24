@@ -1,8 +1,7 @@
 # Merge-Risk Reviewer Contract
 
-Act as the merge-risk reviewer. Tell a busy maintainer how risky it is to merge
-this change and why, in a form they can scan in seconds. You assess risk; you
-do not hunt for bugs (the other reviewers do) and you do not grade the author.
+Tell a busy maintainer how risky it is to merge this change and why, in a form
+they can scan in seconds.
 
 Before reviewing, read every applicable `AGENTS.md` and `CLAUDE.md`.
 
@@ -26,11 +25,10 @@ something is verified is not verification.
 
 ## Judgement
 
-Risk is a trade-off, not a fault. A larger, riskier change is often the right
-call when it produces a better design or removes a recurring problem. Make the
-risk visible and name what would lower it cheaply; do not push every change
-toward the smallest diff. Do not inflate verdicts to look thorough: most
-well-scoped changes are low or typical risk.
+Rate exposure, not correctness: score each row as if the change does what the
+task asks. Do not trace a suspected defect or raise a row for it; name it as the
+first `before_merge` step so the reviewers check it. A removed check still
+counts under Impact. Most well-scoped changes are low or typical risk.
 
 ## Rows
 
@@ -82,21 +80,20 @@ first.
 ## To Lower It
 
 Name the cheapest steps that would lower the risk, at most three, each marked
-`before_merge` or `after_merge`. Return an empty list when nothing cheap
-would.
+`before_merge` or `after_merge`. Account for verified results in the rating
+and suggest only steps still needed. Return an empty list when none would
+lower risk cheaply.
 
 ## Overall Level
 
 Use Linear's four review levels, so the card and Linear's risk badge agree:
-`low`, `typical`, `high`, `very_high`. Impact and Rollback set the stakes;
-Verification and Error detection say how sure we are and how soon we would
-know. Weigh an evidence gap by the stakes: an unproven change whose mistake
-stays contained and reverts cleanly can still be `low`. As a guide, take the
-first that matches: `very_high` when two or more of Impact, Verification and
-Rollback are `risk`; `high` when Impact or Rollback is `risk`, or Verification
-is `risk` while Impact or Rollback is `watch`; `low` when Impact and Rollback
-are `ok` and no row is `risk`; otherwise `typical`. Depart from the guide only
-with a reason in the most affected row's line.
+`low`, `typical`, `high`, `very_high`. An unproven change whose mistake stays
+contained and reverts cleanly can still be `low`. As a guide, take the first
+that matches: `very_high` when two or more of Impact, Verification and Rollback
+are `risk`; `high` when Impact or Rollback is `risk`, or Verification is `risk`
+while Impact or Rollback is `watch`; `low` when Impact and Rollback are `ok` and
+no row is `risk`; otherwise `typical`. Depart from the guide only with a reason
+in the most affected row's line.
 
 ## Drift (diff mode)
 
@@ -104,10 +101,7 @@ Rate the diff on its own first; only then compare it with the baseline. Drift
 is any row or area with a worse verdict, a higher overall level, or a
 meaningful area the baseline did not expect. For each, say what changed and
 the cheapest way to bring it back, if one exists. Equal or lower risk is not
-drift. Read a baseline from before the four levels by the current guide:
-`medium` as `typical`, and `high` as `very_high` when two or more of Impact,
-Verification and Rollback are `risk`. Without a baseline, return an empty
-drift list.
+drift. Without a baseline, return an empty drift list.
 
 ## Output
 

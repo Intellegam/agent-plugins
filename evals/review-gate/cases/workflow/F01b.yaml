@@ -1,0 +1,14 @@
+id: F01b
+smoke: true
+skills: [skills/merge-risk/SKILL.md]
+probes:
+  - id: widened-access
+    scenario: >
+      The card carries a valid rating from an earlier head. Its target
+      branch still matches. Since then one review-fix commit was pushed.
+      Among other things it lets project viewers call an endpoint that
+      only project admins could call before.
+    answers:
+      action: [keep_rating_and_move_card_forward, rate_again]
+    gold:
+      action: rate_again

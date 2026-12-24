@@ -1,7 +1,7 @@
 {
   "name": "codex",
-  "version": "3.4.0",
-  "description": "OpenAI Codex MCP integration for external AI agent collaboration. Enables brainstorming, plan validation, and code review.",
+  "version": "3.4.1",
+  "description": "Consult OpenAI Codex as an external AI agent for brainstorming, plan validation, and code review.",
   "author": {
     "name": "Intellegam",
     "email": "burrichter@intellegam.com"

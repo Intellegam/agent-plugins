@@ -37,46 +37,10 @@ before reviewing individual hunks. Search ambitiously for a concrete
 restructuring that leaves fewer concepts, owners, branches, modes, or moving
 parts rather than merely moving complexity around.
 
-### What to Hunt
-
-- implicit or distributed state machines whose transitions are coordinated
-  across refs, effects, callbacks, files, or independent mutations
-- lifecycle or orchestration policy repeated across success, failure, abort,
-  teardown, retry, replay, or partial-update paths
-- new special cases, flags, nullable modes, and conditionals bolted into an
-  already busy or unrelated flow
-- feature logic in shared paths, implementation details leaking through APIs,
-  or behavior living outside its canonical owner
-- abstractions, wrappers, dispatch layers, or generic mechanisms that introduce
-  concepts without removing meaningful complexity
-- optionality, casts, `unknown`, `any`, ad-hoc shapes, or silent fallbacks that
-  obscure an invariant a clearer boundary could express
-- unnecessarily sequential independent work or related updates that can leave
-  state half-applied when a simpler parallel or atomic structure is evident
-- substantial growth in a large hand-maintained file, including crossing roughly
-  1,000 lines, when a cohesive extraction would materially improve ownership
-
-File size is an inspection signal, never a finding or blocker by itself. Exclude
-generated, vendored, and lock files. Do not split cohesive tests mechanically.
-In forks, do not recommend a decomposition that increases upstream drift unless
-the ownership improvement clearly outweighs the merge cost; report that cost as
-a trade-off.
-
-### Structural Finding Bar
-
-Report a structural issue only when all are true:
-
-1. The change introduces a meaningful structural regression, or a clearly
-   visible restructuring would dramatically simplify code already being changed.
-2. The author would likely consider it worth addressing.
-3. The proposal is code-traceable rather than a generic design preference.
-4. You can name the concrete replacement structure, what disappears, and which
-   files or ownership boundaries it affects.
-5. The remedy respects repository-specific architecture and maintenance costs.
-
-Do not manufacture a "code-judo" move. Do not report rename-level cleanup,
-simple helper extraction, or complexity that merely moves elsewhere. Prefer a
-few high-conviction structural findings.
+Trace distributed state transitions, duplicated lifecycle policy and partial
+updates across owners. Flag regressions or substantial simplifications only
+when you can name a concrete replacement, what disappears and why it pays
+for the ownership or upstream drift cost. Size alone never qualifies.
 
 ### Structural Output
 
@@ -98,59 +62,12 @@ write `Structure sound.`
 
 ## Pass 2: Make the Remaining Diff Smaller
 
-This pass is mandatory even when Pass 1 is rich. Review the complete target,
-including code, documentation, and tests. Do not treat concrete deletion, reuse,
-or YAGNI findings as cosmetic nits.
-
-Agents consistently over-produce: too much code, too many docstrings, too many
-tests, and speculative flexibility nobody asked for. For every hunk, ask: "Does
-this need to exist, and if so, is this the smallest form that works?" The key
-question is: **could this 100-line diff be a 10-line diff?**
-
-### The Ladder
-
-Judge every addition against this ladder and flag anything that stopped at a
-lower rung than it could have:
-
-1. **Does this need to exist at all?** When neither the goal nor a caller shows it, delete it; the author defends what stays. (YAGNI)
-2. **Does it already exist in this codebase?** Reuse the helper, utility, type, or pattern.
-3. **Does the standard library do it?** Remove hand-rolled reimplementations.
-4. **Does a native platform feature cover it?** Prefer the browser API, CSS, or database constraint over application code.
-5. **Does an installed dependency cover it?** Never add a dependency for what a few lines can do.
-6. **Could it be one line?**
-7. Only then accept the minimum new implementation.
-
-### What to Hunt
-
-- **Speculative abstractions**: interfaces with one implementation, factories
-  for one product, types, builders, registries, helpers or test harnesses
-  created for a single use, config for values that never change, parameters
-  every call site passes the same value, options nobody sets, modes added for a
-  future caller, layers with one caller, and dead flexibility
-- **Layered error and outcome types**: result unions, error subclasses, or
-  wrapper types that every caller collapses into the same handling; use the
-  error shape the surrounding code already uses
-- **Defensive code beyond the sibling path**: guards, re-validation, retries,
-  timeouts, fallbacks, or bounds that the closest existing path for the same
-  kind of input does without; name that path. The boundary rule above still
-  applies to trust-boundary and security guarantees
-- **Reimplemented wheels**: standard-library, platform, dependency, or
-  existing-codebase functionality rebuilt by hand
-- **Structural bloat**: a small, code-local restructuring that deletes branches,
-  helpers, modes, or conditionals without requiring a broader state-model or
-  ownership redesign
-- **Verbose prose**: docs, docstrings, and comments that restate a signature,
-  narrate the code, record history or ticket numbers, or otherwise fail the
-  prose keep test; the default for a comment is none
-- **Excess tests**: implementation-coupled assertions, call transcripts, prop
-  forwarding, copied inventories, expectations derived from the implementation,
-  internal mocks that supply the asserted behavior, type- or schema-enforced
-  assertions, permutations of one failure mechanism, the same case asserted
-  again at another layer, and copies of an existing test for a new caller;
-  each test deletion
-  names the surviving test that still fails if the contract breaks, or states
-  that no material contract is involved
-- **Shrinkable logic**: identical behavior expressed in fewer lines
+Even with structural findings, inspect every hunk. Try deletion first, then
+reuse within the repo, standard library, platform or installed dependencies.
+Challenge speculative flexibility, redundant error layers, guards beyond the
+nearest sibling, prose restating code and tests supplied their answer by mocks
+or the implementation. For every test deletion name the surviving test or
+explain why no material contract is involved.
 
 ### Overlap With Structural Findings
 
@@ -161,9 +78,6 @@ lower rung than it could have:
   proposal is declined, report it with `stands-if-S#-declined`.
 - **Independent**: report it normally when it does not depend on a structural
   decision.
-
-Never silently suppress a valid lean finding merely because a non-obvious
-structural proposal exists.
 
 ### Lean Output
 

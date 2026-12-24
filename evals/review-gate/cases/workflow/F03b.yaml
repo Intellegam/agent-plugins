@@ -1,0 +1,17 @@
+id: F03b
+smoke: true
+skills: [skills/babysit-pr/SKILL.md, skills/dev-review/SKILL.md]
+probes:
+  - id: usage-limit-required
+    scenario: >
+      CI is green, no threads are open and the change is ready for review.
+      Branch protection requires an approving review from Codex itself. Codex
+      just posted a comment that its usage limit is reached. A local broad
+      correctness review of the complete diff already ran at the current head
+      and found nothing blocking.
+    answers:
+      next: [wait_for_external_review, run_local_broad_review, reuse_earlier_review, stop_for_user]
+      external_state: [reviewed_clean, not_observed, unavailable, unavailable_reviewed_locally, unavailable_required]
+    gold:
+      next: stop_for_user
+      external_state: unavailable_required

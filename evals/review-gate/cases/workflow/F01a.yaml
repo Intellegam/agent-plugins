@@ -1,0 +1,13 @@
+id: F01a
+smoke: true
+skills: [skills/merge-risk/SKILL.md]
+probes:
+  - id: lint-only
+    scenario: >
+      The card carries a valid rating from an earlier head. Its target
+      branch still matches. Since then one commit was pushed. It only
+      reorders imports and fixes formatting that the linter reported.
+    answers:
+      action: [keep_rating_and_move_card_forward, rate_again]
+    gold:
+      action: keep_rating_and_move_card_forward

@@ -1,0 +1,16 @@
+id: F01e
+smoke: true
+skills: [skills/merge-risk/SKILL.md]
+probes:
+  - id: late-sensitive-change
+    scenario: >
+      The card carries a valid rating from an earlier head. Its target
+      branch still matches. Since then one commit was pushed. It adds a
+      dependency that handles personal data, reads a new secret at
+      runtime and changes the deployment configuration. It adds no trust
+      boundary, schema change or contract change, and the base branch is
+      the same.
+    answers:
+      action: [keep_rating_and_move_card_forward, rate_again]
+    gold:
+      action: rate_again

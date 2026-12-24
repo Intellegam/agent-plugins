@@ -13,7 +13,7 @@ Then read `comparison-bar.md` adjacent to this contract completely and apply it 
 ## Review Process
 
 1. Understand the change, its intent, and likely failure modes.
-2. Trace data flow, edge cases, error paths, and boundary conditions.
+2. Trace data flow, edge cases, error paths, boundary conditions, and the order of clean, validate, and encode steps on transformed data.
 3. Check tests and call sites to prove each suspected impact.
 4. Continue through the complete target after finding the first issue.
 5. Before concluding, ask what bug or logic error might still have been missed.
@@ -40,7 +40,7 @@ Ignore documentation (agent instructions such as skills, hooks and prompts defin
 
 - **[P0]** release- or operations-blocking universal issue
 - **[P1]** urgent issue to address before merge
-- **[P2]** normal actionable defect
+- **[P2]** normal actionable defect; name the concrete input or state that fails, what reaches it today, and how you proved it, or say that it is unproven
 - **[P3]** low-priority improvement
 
 ## Output

@@ -1,12 +1,9 @@
 ---
 name: update-dependencies
-description: Audit or safely update project dependencies across package managers. Use when the user asks what is outdated, wants to upgrade packages, assess breaking changes, review version constraints, or prepare dependency-update commits.
+description: Audit or upgrade dependencies and assess breaking changes.
 ---
 
 # Update Dependencies
-
-Discover dependency domains, assess update impact, and make small, reversible
-changes without assuming one language or package manager.
 
 ## Authority and modes
 
@@ -15,30 +12,24 @@ Infer the mode from the request:
 - **Audit**: inventory, research, and recommend. Do not install, sync, relock,
   edit files, or otherwise mutate the project or its environment.
 - **Update**: dependency files and required migrations may be edited.
-  Toolchain self-updates and policy bypasses require separate explicit
-  authorization.
+  Toolchain updates, including package managers and runtimes, and policy
+  bypasses require separate explicit authorization.
 
 Focus on named packages and any compatibility-coupled dependencies. Without
 named packages, provide an overview before selecting update groups.
 
 ## 1. Load repository policy
 
-Read every applicable `AGENTS.md` and `CLAUDE.md`, including Commands &
-Checks, Situational Checks, Review Inputs, and custom reviewers. Read referenced
-dependency policy plus relevant manager, CI, and release configuration.
-Repository policy wins.
-
-Do not update a package manager or runtime merely because a newer version
-exists; treat that as a separately requested toolchain change, especially when
-the repository pins it.
+Read every applicable `AGENTS.md` and `CLAUDE.md`, referenced dependency policy,
+and relevant manager, CI, and release configuration. Repository policy wins.
 
 ## 2. Discover and protect dependency domains
 
-Resolve the Git root with `git rev-parse --show-toplevel`. From that root, use
-`git -C <repo-root> ls-files --cached --others --exclude-standard` to find
-manifests, inline dependency metadata, lockfiles, workspace declarations, and
-manager configuration. Do not let the invocation directory narrow discovery or
-scan ignored dependencies, generated output, caches, or nested worktrees.
+From the Git root, not the invocation directory, use
+`git ls-files --cached --others --exclude-standard` to find manifests, inline
+dependency metadata, lockfiles, workspace declarations, and manager
+configuration. Do not scan ignored dependencies, generated output, caches, or
+nested worktrees.
 
 A **dependency domain** is one manager root, its owned declarations, and its
 lockfile when policy commits one. A domain may intentionally be lockfile-free.
@@ -85,18 +76,6 @@ procedure or required authorization exists, keep the domain in audit mode.
 
 ## 3. Map package-manager capabilities
 
-These are verified examples for lockfile-backed domains, not universal syntax:
-
-| Operation | UV | Bun |
-| --- | --- | --- |
-| Tool version | `uv --version` | `bun --version` |
-| Check declaration/lock agreement | `uv lock --check` | `bun install --frozen-lockfile --dry-run` |
-| Check installed environment | `uv sync --all-packages --all-groups --all-extras --check` | use repository guidance or report unavailable |
-| List outdated | `uv tree --outdated --frozen --universal --all-groups` | `bun outdated` outside workspaces; explicit `--filter` selectors in workspaces |
-| Update within ranges | `uv lock --upgrade-package <pkg>` | `bun update --cwd <owner-root> <pkg>` |
-| Cross a range deliberately | edit the declaration, then `uv lock --upgrade-package <pkg>` | `bun update --cwd <owner-root> --latest <pkg>`, or edit then `bun install --cwd <owner-root>` |
-| Synchronize | `uv sync --all-packages --all-groups --all-extras` | `bun install` |
-
 For a lockfile-backed PEP 723 script, use verified `--script <script>`
 equivalents for `uv lock --check`, `uv sync --check`,
 `uv tree --outdated --frozen --universal`, targeted locking, and sync; do not
@@ -116,9 +95,8 @@ shared lockfile.
 
 An intentionally lockfile-free domain needs a verified no-lock procedure:
 
-- Bun: edit the declaration, then use
-  `bun install --cwd <owner-root> --no-save` or
-  `bun update --cwd <owner-root> --no-save <pkg>`.
+- Bun: edit the declaration, then run `bun install` or `bun update <pkg>` with
+  `--cwd <owner-root> --no-save`.
 - UV project: avoid `uv lock` and project `uv sync`; use the approved
   environment and a verified `uv pip` command such as
   `uv pip install --upgrade-package <pkg> -e .` with required groups/extras.
@@ -142,12 +120,11 @@ explicit extra selections from declared extras and `tool.uv.conflicts`, reuse
 them across supporting commands, and do not use `--all-extras` for conflicting
 sets. Confirm support for every group/extra flag used in the domain's UV version.
 
-For npm, Poetry, pnpm, Yarn, Cargo, or another manager, derive the same
-capabilities from repository guidance, installed CLI help, and current official
-documentation. Before mutation, report the domain root and exact commands for
-lock checks, non-mutating environment checks when available, outdated discovery,
-within-range update, deliberate range crossing, synchronization, and rollback.
-Never infer flags from UV or Bun examples.
+For any other manager, derive the same capabilities from repository guidance,
+installed CLI help, and current official documentation. Before mutation, report
+the domain root and exact commands for lock checks, non-mutating environment
+checks when available, outdated discovery, within-range update, deliberate range
+crossing, synchronization, and rollback.
 
 ## 4. Inventory and assess impact
 
@@ -227,19 +204,12 @@ required migration/formatting changes; report unrelated findings unless
 separately authorized. Before a permitted validation write outside a checkpoint,
 verify it is clean and extend the checkpoint.
 
-Continue through `dev-review`, then invoke the canonical `dev-sync` reviewer
-directly in read-only mode, including for tiny diffs. If review or validation
-changes files after the last `dev-check`, rerun all Required and newly
-applicable Situational Checks before creating commits. Report sync drift under
-the same authorization boundary.
+Continue through `dev-review` and `dev-sync`, including for tiny diffs. Apply
+`dev-sync`'s clear findings on prose this update changed or made false,
+extending the checkpoint first; report other drift without editing. If review, sync
+or validation changes files after the last `dev-check`, rerun all Required and
+newly applicable Situational Checks before creating commits.
 
-Invoke as `/dev-workflow:<name>` in Claude Code or
-`$dev-workflow:<name>` in Codex.
-
-Report:
-
-- updates by domain/group and relevant release changes;
-- declaration, lockfile-policy/change, patch, and application migrations;
-- verification and environmental limitations;
-- skipped, policy-held, or deferred packages with reasons;
-- commit series and whether anything was committed.
+Report updates and migrations by domain/group, lockfile changes, verification
+and its limits, skipped, policy-held or deferred packages with reasons, and
+the commit series or that nothing was committed.

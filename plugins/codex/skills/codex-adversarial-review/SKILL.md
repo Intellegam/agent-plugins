@@ -1,19 +1,19 @@
 ---
 name: codex-adversarial-review
-description: Use when the user asks to "challenge this", "stress test this", "adversarial review", "find reasons this shouldn't ship", or when you want Codex to pressure-test code changes, architectural plans, or design decisions. Guides prompting the Codex MCP tools for adversarial reviews that question design choices, assumptions, and failure modes.
+description: Use when the user asks to "challenge this", "stress test this", "adversarial review", "find reasons this shouldn't ship", or when you want Codex to pressure-test code changes, architectural plans, or design decisions. Guides prompting Codex for adversarial reviews that question design choices, assumptions, and failure modes.
 ---
 
 # Adversarial Review with Codex
 
-Read the `collaborating-with-codex` skill first for tool reference and general guidelines.
+Read the `collaborating-with-codex` skill first for sessions and general guidelines.
 
-An adversarial review goes beyond correctness — it challenges whether the approach is right, what assumptions it depends on, and where the design fails under real-world conditions. Use the `codex` tool (not `codex-review`) since this needs a custom prompt.
+An adversarial review goes beyond correctness — it challenges whether the approach is right, what assumptions it depends on, and where the design fails under real-world conditions. Use a normal Codex session, not a built-in review mode, since this needs a custom prompt.
 
 ## When to use
 
 - Before shipping non-trivial changes where the cost of being wrong is high
 - When the user asks to stress-test, challenge, or pressure-test a change
-- After a standard `codex-review` passes but the change still feels risky
+- After a standard Codex review passes but the change still feels risky
 
 ## Prompt template
 

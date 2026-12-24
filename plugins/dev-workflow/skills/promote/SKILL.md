@@ -1,6 +1,6 @@
 ---
 name: promote
-description: Prepare, open, merge, and verify GitHub branch-promotion PRs using repository-owned promotion policy. Use when the user asks to promote staging, dev, or a release branch to production or main; create, merge, or assess a promotion PR; or cut, deploy, or ship a release through a branch-promotion PR.
+description: Assess, open, merge or verify branch-promotion PRs, including shipping a release from staging or dev to production or main under repo policy.
 ---
 
 # Promote
@@ -87,6 +87,7 @@ Only continue when authorized and the decision is `PROCEED`.
 
 - Reuse an existing open PR for the exact head/base pair; make creation idempotent.
 - Use the documented title convention and explain themes, commit range, risk surfaces, gates, release semantics, and the deployment-verification boundary in the body.
+- Include `## Design changes` for the promotion diff before any file list. Use the writing rules in `../../references/pr-card.md` without adding the card.
 - Update an existing PR only when the user authorized PR preparation and the current body is stale or materially incomplete.
 - Monitor required GitHub checks read-only. A promotion PR wraps commits already reviewed on their original PRs, so do not create a Code Tour unless repository policy requires it or the user requests one.
 
@@ -103,7 +104,7 @@ Before waiting, inspect whether auto-merge is armed or the PR is already queued;
 - expected release behavior, including any legitimate no-release path
 - production-impact surfaces and every external deployment target not verified here
 
-Verify the union of required gates from repository policy and live GitHub rules; GitHub mergeability alone is not sufficient: checks must succeed for the recorded gate SHA, required reviews must be satisfied, and any required conversation-resolution gate must be clear. Do not invent an external reviewer requirement when neither policy nor GitHub requires one. Admin status or bypass capability alone is not a blocker and does not waive failing or pending gates. When a documented check is not server-enforced, require its successful result explicitly; report the enforcement gap and verify it again immediately before merging. Do not change repository settings or use an admin override to bypass an unsatisfied gate. If policy explicitly requires non-bypass enforcement itself, treat its absence as a policy conflict.
+Verify the union of required gates from repository policy and live GitHub rules; GitHub mergeability alone is not sufficient: checks must succeed for the recorded gate SHA, required reviews must be satisfied, and any required conversation-resolution gate must be clear. A reviewer's silence or usage-limit notice never satisfies a required review. Do not invent an external reviewer requirement when neither policy nor GitHub requires one. Admin status or bypass capability alone is not a blocker and does not waive failing or pending gates. When a documented check is not server-enforced, require its successful result explicitly; report the enforcement gap and verify it again immediately before merging. Do not change repository settings or use an admin override to bypass an unsatisfied gate. If policy explicitly requires non-bypass enforcement itself, treat its absence as a policy conflict.
 
 Include the relevant tag refs, GitHub Release baseline, and pending/running release-workflow state in the gate snapshot. Request separate merge approval when Section 2 does not already authorize the merge, or when the user or repository requires a separate checkpoint that the user has not explicitly waived. Admin status alone is not merge authorization, and authorization never skips the independent review or its `PROCEED` decision.
 
