@@ -28,11 +28,11 @@ introduced by this change, in task-owned files, and rerun affected checks.
 ## Run the Full Suite Once
 
 When the tier calls for the full test suite, or for a command that includes it,
-run it once per push: on the final revision, after `dev-review`'s
-Proportionality Gate. Until then run format, lint, type checks and the tests
-that cover the change, and say that the full suite is still due. Run it again
-only when a non-prose file changed since it last passed. If the user asked for
-checks only, run it now.
+run it as the last step before the push, once every edit is done. Until then
+run format, lint, type checks and the tests that cover the change, and say that
+the full suite is still due. When no more edits follow, for example because the
+user asked for checks only, run it now. Run it again only when a file its tests
+read changed since it last passed.
 
 Only the agent that owns the PR runs it. Workers and reviewers run targeted
 checks and report that, unless a specific finding needs the full suite. Never
