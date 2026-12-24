@@ -18,14 +18,11 @@ when the first pass produces major findings.
 
 ## Hard Boundaries
 
-Never flag data-loss-preventing error handling, accessibility basics,
-explicitly requested behavior, or the surviving test for a material contract.
-Trust-boundary validation and security measures keep their guarantee, not
-necessarily their code: propose reuse, consolidation or deletion only when the
-same guarantee is enforced elsewhere: name the file and symbol that enforce it
-and show they cover this path, by the traced call path or a test through it
-that fails if they break. Verify whether something
-is load-bearing before flagging it, or state uncertainty.
+Read `../../../references/implementation-bar.md`; if that fails, stop and report
+the path and error. Apply its test-deletion and duplicate-safeguard rules to every
+proposal and never flag what it preserves. Trust-boundary validation and security
+measures keep their guarantee, not necessarily their code. Verify whether
+something is load-bearing before flagging it, or state uncertainty.
 
 Findings are hypotheses for the main agent's verification and classification.
 This reviewer has no independent approval or blocking authority.
@@ -66,8 +63,7 @@ Even with structural findings, inspect every hunk. Try deletion first, then
 reuse within the repo, standard library, platform or installed dependencies.
 Challenge speculative flexibility, redundant error layers, guards beyond the
 nearest sibling, prose restating code and tests supplied their answer by mocks
-or the implementation. For every test deletion name the surviving test or
-explain why no material contract is involved.
+or the implementation.
 
 ### Overlap With Structural Findings
 
