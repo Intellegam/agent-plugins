@@ -73,7 +73,7 @@ class SubAgentModelPolicyTests(unittest.TestCase):
             self.assertTrue(matches(agent), agent)
         packaged = {path.stem for path in DEV_WORKFLOW.glob("agents/*.md")}
         self.assertLessEqual({"dev-coder", "dev-quality-reviewer"}, packaged)
-        for agent in packaged | {f"dev-workflow:{name}" for name in packaged} | {"", "worker", "claude-code-guide"}:
+        for agent in packaged | {f"dev-workflow:{name}" for name in packaged} | {"", "Explore", "claude-code-guide", "my-claude"}:
             self.assertFalse(matches(agent), agent)
 
     def test_catalog_descriptions_fit_session_budget(self):
