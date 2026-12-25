@@ -24,6 +24,7 @@ Prepare only:
 - **Target**: target type/ref, complete changed-file list, diff or inspection instructions, and untracked paths
 - **Review Inputs**: standards/documentation paths from repository guidance
 - **Sibling paths**: the closest existing code paths you know for what the change does, as a codebase fact; reviewers may find closer ones
+- **Proof**: what was run to verify the change, at which revision, with the observed result and links, including temporary tests since deleted; state results only, no conclusions
 
 Do not include solution rationale, rejected alternatives, or the author's expected findings. Preserve independent judgment.
 
