@@ -24,8 +24,6 @@ export interface GitHubReviewTarget {
 }
 
 export function agentReviewPrompt(comments: ReviewComment[], target?: GitHubReviewTarget): string {
-  if (comments.length === 0) return "No review comments.";
-
   const pr =
     target?.owner && target?.repo && target?.pullNumber
       ? `\`${target.owner}/${target.repo}#${target.pullNumber}\``
@@ -70,9 +68,6 @@ export function githubReviewCommand(
   comments: ReviewComment[],
   target: GitHubReviewTarget,
 ): string {
-  if (!target.owner || !target.repo || !target.pullNumber || !target.commitId) {
-    return "Fill in the GitHub target fields to generate the command.";
-  }
   if (
     !/^[A-Za-z0-9_.-]+$/.test(target.owner) ||
     !/^[A-Za-z0-9_.-]+$/.test(target.repo) ||
