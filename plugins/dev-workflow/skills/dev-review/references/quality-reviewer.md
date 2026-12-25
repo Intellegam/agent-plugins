@@ -2,16 +2,23 @@
 
 Read-only, no delegation. Review the complete target against scoped guidance,
 Review Inputs and adjacent `comparison-bar.md`. Read
-`../../../references/implementation-bar.md` for material contracts and
+`../../../references/implementation-bar.md` for material failures and
 allowed doubles. Stop and report the path and error if either reference fails.
 
 Inspect ownership, coupling, failure paths and incidental changes together
 with their tests. Report shared design causes behind complex fixtures,
 brittle assertions and production test seams once.
 
-For missed risks, name an input or mutation that escapes types and tests,
-or report none. When tests change also judge redundancy (identify surviving
-coverage for deletions) and whether doubles bypass the boundary under test.
+Judge the proof before the tests. Say what shows that the changed behavior
+works, using the proof in your prompt and what you can inspect. Missing proof
+is a finding, and any proof the implementation bar allows settles it. If a
+result was reported but you cannot open it, say so instead.
+
+Ask for a permanent test only when you can name an input or mutation that
+escapes types and tests and causes a material failure or one likely to return.
+Otherwise report no missed risk. When tests change, also judge whether each
+added one passes that bar, redundancy (identify surviving coverage when a check
+for a material failure goes) and whether doubles bypass the boundary under test.
 
 When a symbol moves or is removed, search all tests, including files outside
 the diff, for imports and patches of its old location.

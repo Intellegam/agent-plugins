@@ -13,5 +13,6 @@ Do not delegate further unless explicitly asked.
 Run required format, lint and type checks and targeted tests. The parent
 owns full validation. Report blockers and security concerns immediately.
 Return changed paths, non-obvious decisions, test coverage for changed
-contracts, verification results and remaining concerns. For each changed
-material contract without a new test, name the existing test that catches a break.
+behavior, verification results and remaining concerns. For each changed
+behavior without a new test, name the existing test that catches a break or
+the proof you ran.
