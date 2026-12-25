@@ -27,6 +27,6 @@ If delegation is unavailable, perform the same contract directly and state the f
 
 ## Recheck After Edits
 
-If review or sync changes any file after the last `dev-check`, rerun all Required Checks plus newly matching Situational Checks. Do not commit post-check edits without validation.
+If review or sync changes any file after the last `dev-check`, rerun the checks its tier calls for. When only prose changed, rerun just the checks that read prose. `dev-check` says when the full test suite runs.
 
-Then run `dev-review`'s Proportionality Gate before any commit, push or PR.
+Then run `dev-review`'s Proportionality Gate before any push or PR.

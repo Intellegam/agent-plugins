@@ -207,8 +207,8 @@ verify it is clean and extend the checkpoint.
 Continue through `dev-review` and `dev-sync`, including for tiny diffs. Apply
 `dev-sync`'s clear findings on prose this update changed or made false,
 extending the checkpoint first; report other drift without editing. If review, sync
-or validation changes files after the last `dev-check`, rerun all Required and
-newly applicable Situational Checks before creating commits.
+or validation changes files after the last `dev-check`, follow `dev-sync`'s
+recheck and run newly applicable Situational Checks before creating commits.
 
 Report updates and migrations by domain/group, lockfile changes, verification
 and its limits, skipped, policy-held or deferred packages with reasons, and
