@@ -12,9 +12,9 @@ input, concurrency, cancellation, resource limits, silent errors and wrong
 results that people or other systems act on. Prefer an assertion or table row
 in an existing test.
 
-Before removing the last test for a material failure, name the surviving
-assertion and show that it catches the failure. Other tests can go with a
-one-line reason. Consolidate redundant tests in touched files and report
+Before removing or weakening the last test for a material failure, name the
+surviving assertion and show that it catches the failure. Other tests can go
+with a one-line reason. Consolidate redundant tests in touched files and report
 others. Delete temporary tests before merge.
 
 Use one shared double per outside edge (process, network, clock). Never mock
