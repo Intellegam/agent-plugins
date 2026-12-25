@@ -9,7 +9,8 @@ Most changes need no new permanent test. Keep one only when types and existing
 coverage would miss a material failure, and name that failure. A fix or
 refactor adds no test lines on balance, except for a new check of a material
 failure. Never drop unrelated coverage to gain lines. A feature adds at most one
-test of its main path, plus one per material failure. Two inputs that the code treats the same are one case.
+test of its main path, plus one per material failure. Two inputs that the code
+treats the same are one case.
 
 Material failures concern access, private data, persistence, uncertain writes,
 external protocols and APIs, untrusted input, concurrency, cancellation,
