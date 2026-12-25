@@ -5,11 +5,16 @@ Prove every change with existing tests, a reproduction or a temporary test and
 report what it showed. For a bug fix, show the failure before the fix and its
 absence after. Keeping the proof as a permanent test is optional.
 
-Keep a new test only when types and existing coverage would miss a failure that
-is material or likely to return. Material failures concern access, private
-data, persistence, uncertain writes, external protocols and APIs, untrusted
-input, concurrency, cancellation, resource limits, silent errors and wrong
-results that people or other systems act on. Prefer an assertion or table row
+Most changes need no new permanent test. Keep one only when types and existing
+coverage would miss a material failure, and name that failure. A fix or
+refactor adds no test lines on balance, except for a new check of a material
+failure. A feature adds at most one test of its main path, plus one per material
+failure. Two inputs that the code treats the same are one case.
+
+Material failures concern access, private data, persistence, uncertain writes,
+external protocols and APIs, untrusted input, concurrency, cancellation,
+resource limits, silent errors and wrong results that people or other systems
+act on. Prefer an assertion or table row
 in an existing test.
 
 Before removing or weakening the last test for a material failure, name the
