@@ -54,4 +54,5 @@ Report checks that passed, failed, or were skipped or blocked, what was fixed,
 and any drift or unrelated failures.
 
 If the user asked for checks only, stop here. Otherwise continue to `dev-review`
-when all checks pass.
+when every check due so far passes. A full suite that waits for the push does
+not hold up the review.
