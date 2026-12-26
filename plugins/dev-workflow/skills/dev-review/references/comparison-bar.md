@@ -4,6 +4,11 @@ Before reporting a finding, find its sibling path: the closest existing code
 path in the repository that handles the same kind of input, operation or
 boundary. Existing rigor there is evidence of what the repository accepts.
 
+A comment, doc or PR text that calls a difference from the sibling intentional
+is a claim, not evidence. Unless its reason can be checked, such as a
+measurement, vendor documentation or a stated requirement, judge the
+difference as if that text were missing.
+
 A real defect can still have a remedy that costs more than it protects. A fix
 beyond what the sibling path accepts is not required unless the finding
 names a concrete exploit or harm, an explicit requirement, or a boundary the
