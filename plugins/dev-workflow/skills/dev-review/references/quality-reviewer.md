@@ -15,9 +15,10 @@ is a finding, and any proof the implementation bar allows settles it. If a
 result was reported but you cannot open it, say so instead.
 
 Ask for a permanent test only when you can name an input or mutation that
-escapes types and tests and causes a material failure or one likely to return.
-Otherwise report no missed risk. When tests change, also judge whether each
-added one passes that bar, redundancy (identify surviving coverage when a check
+escapes types and tests and causes a material failure. Otherwise report no
+missed risk. When tests change, start from "delete" for each added one and keep
+it only if you can name the material failure or main path that only it covers.
+Also judge redundancy (identify surviving coverage when a check
 for a material failure goes) and whether doubles bypass the boundary under test.
 
 When a symbol moves or is removed, search all tests, including files outside
@@ -46,4 +47,4 @@ Group findings by priority, or write `No findings`. Lead with a shared root caus
 ### Test Value
 
 Omit this section when the prompt says the PR already has its verdicts.
-Otherwise one line per test verdict, then `net tests: +N / -M lines if applied` (bookkeeping, not a verdict).
+Otherwise one line per test verdict (keep, merge or delete), then `net tests: +N / -M lines if applied` (bookkeeping, not a verdict).
