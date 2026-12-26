@@ -229,8 +229,7 @@ Use only these types:
    why it matters. List at most five items. If there are more, say the PR is
    probably too big and group related decisions without dropping any.
 5. Disclose even small changes to defaults or cron schedules.
-6. Check the section against the diff. A bot will do the same and escalate
-   missing items.
+6. Check the section against the diff.
 
 ## Linear Block
 
