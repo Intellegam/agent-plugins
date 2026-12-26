@@ -6,11 +6,10 @@ report what it showed. For a bug fix, show the failure before the fix and its
 absence after. Keeping the proof as a permanent test is optional.
 
 Most changes need no new permanent test. Keep one only when types and existing
-coverage would miss a material failure, and name that failure. A fix or
-refactor adds no test lines on balance, except for a new check of a material
-failure. Never drop unrelated coverage to gain lines. A feature adds at most one
-test of its main path, plus one per material failure. Two inputs that the code
-treats the same are one case.
+coverage would miss a material failure or a broken main path of a new feature,
+and name it. A feature adds at most one test of its main path, plus one per
+material failure. A fix or refactor adds no test lines on balance, except for a
+new check of a material failure. Never drop unrelated coverage to gain lines.
 
 Material failures concern access, private data, persistence, uncertain writes,
 external protocols and APIs, untrusted input, concurrency, cancellation,

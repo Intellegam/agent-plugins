@@ -151,9 +151,7 @@ again under its bar.
 Get the quality contract's test-value verdicts at most once per PR and keep
 them in task context. Once the PR is open, note the verdicts and any
 question asked below its card, so a new session reuses them. Act on them
-yourself. Apply delete and merge verdicts on added tests before the PR is
-called ready, or name the material failure that only the kept test catches.
-Later passes reuse them, and tests
+yourself. Later passes reuse them, and tests
 changed since get a self-check against the same contract. Where repository
 guidance, such as a `writing-tests` skill, requires the user to decide about
 tests, put every open test decision into one question per PR. Apply the answer
