@@ -7,11 +7,6 @@
     ".": "./src/components/index.ts",
     "./styles.css": "./src/components/styles.css"
   },
-  "scripts": {
-    "build": "bun run scripts/build.ts",
-    "preview": "bun run scripts/preview.ts",
-    "setup": "bun run scripts/setup.ts"
-  },
   "dependencies": {
     "@pierre/diffs": "1.2.12",
     "mermaid": "^11.4.1",

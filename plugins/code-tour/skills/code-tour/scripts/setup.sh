@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Thin entry point for scaffolding a code-tour workspace. Delegates to the tour-viewer
-# setup script, which does the real work (see tools/tour-viewer/scripts/setup.ts).
-#
 #   skills/code-tour/scripts/setup.sh <targetDir> [--diff PATH | --base REF --head REF] [--no-install]
 set -euo pipefail
 

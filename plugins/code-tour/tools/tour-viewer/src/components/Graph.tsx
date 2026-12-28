@@ -38,7 +38,6 @@ export function Graph({ source }: GraphProps) {
       } catch (err) {
         if (!cancelled) setSvg(null);
         // Leave the source visible as a fallback if rendering fails.
-        // eslint-disable-next-line no-console
         console.error("mermaid render failed", err);
       }
     })();

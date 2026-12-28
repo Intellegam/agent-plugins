@@ -25,6 +25,20 @@ Use check-only equivalents from CLI help for commands that write files.
 Keep the declared scope, defaulting to repository-wide. Repair only regressions
 introduced by this change, in task-owned files, and rerun affected checks.
 
+## Run the Full Suite Once
+
+When the tier calls for the full test suite, or for a command that includes it,
+run it as the last step before the push, once every edit is done. Until then
+run format, lint, type checks and the tests that cover the change, and say that
+the full suite is still due. When no more edits follow, for example because the
+user asked for checks only, run it now. Run it again only when a file its tests
+read changed since it last passed.
+
+Only the agent that owns the PR runs it. Workers and reviewers run targeted
+checks and report that, unless a specific finding needs the full suite. Never
+start a second full run beside one that is still going. If a check fails while
+the machine is overloaded, rerun only that test before judging it.
+
 ## Drift Guard
 
 Check CI workflows and manifest tasks. If CI gates a check that repository guidance does not list:
@@ -40,4 +54,5 @@ Report checks that passed, failed, or were skipped or blocked, what was fixed,
 and any drift or unrelated failures.
 
 If the user asked for checks only, stop here. Otherwise continue to `dev-review`
-when all checks pass.
+when every check due so far passes. A full suite that waits for the push does
+not hold up the review.

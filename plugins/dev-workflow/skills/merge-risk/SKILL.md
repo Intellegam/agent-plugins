@@ -35,7 +35,8 @@ closes.
 
 Give the reviewer the same complete target the review panel gets, diffed
 against the merge base, with the baseline when there is one; nothing needs to be
-committed yet. Finish the checks you can run first and include their results.
+committed yet. Finish the checks due so far, include their results and say if
+the full suite is still due.
 Handle drift within the review budget: lower a drifted item, or keep it, with
 one line for the card's drift table either way.
 
