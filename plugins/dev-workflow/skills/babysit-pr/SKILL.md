@@ -93,8 +93,8 @@ resolved threads (`fetch_open_threads.py --all`).
 Batch fixes into one commit and one push per pass so reviewers rerun
 once against the combined change. Before that push, run `dev-check` on the
 fixes; a fix that changes behavior also gets one fresh read-only correctness
-review of the fix. Immediately replace the waiter after pushing
-and before fetching the new head's state.
+review of the fix, under `../../references/sub-agent-model-policy.md`. Immediately
+replace the waiter after pushing and before fetching the new head's state.
 
 When `mergeStateStatus` is `DIRTY`, merge the base branch into the PR branch,
 resolve the conflict, run `dev-check`, and push. Stop for the user only when

@@ -14,9 +14,8 @@ design choices, trust boundaries or uncertainty, form a view then consult indepe
 
 Ask when requirements, cost or authority materially depend on the answer.
 Preserve unrelated work. Assessments end with findings. Fix adjacent issues only when necessary for
-the requested outcome. For implementation read the plugin's
-`references/implementation-bar.md` beside `skills/`. Apply repo testing
-and documentation standards.
+the requested outcome. Apply repo testing and documentation standards. Before
+implementing, read `${CLAUDE_PLUGIN_ROOT}/references/implementation-bar.md`.
 
 #### Delegation
 
