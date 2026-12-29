@@ -22,9 +22,9 @@ REGION = re.compile(
     r"^<!-- pr-card:start head=[0-9a-f]{40} base=[0-9a-f]{40} target=\S+ -->\n(.*?)^<!-- pr-card:end -->",
     re.S | re.M,
 )
-CODE = re.compile(r"^(`{3,}).*?^\1|`[^`\n]+`", re.S | re.M)
+CODE = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1|`[^`\n]+`", re.S | re.M)
 TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|fixtures)/|(^|/)test_[^/]*$|\.(test|spec)\.[^/]+$")
-REASON = re.compile(r"^\W*material failures?\W+\w", re.I | re.M)
+REASON = re.compile(r"^[^\w\n]*material failures?[^\w\n]+\w", re.I | re.M)
 
 
 def card_errors(body):
