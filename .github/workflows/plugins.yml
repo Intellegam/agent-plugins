@@ -23,3 +23,12 @@ jobs:
           bun-version: 1.5.0
       - run: bun install && bun run test
         working-directory: plugins/code-tour
+      - if: github.event.pull_request.user.type != 'Bot'
+        run: python3 .github/scripts/check_pr_body.py
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_BASE_LABEL: ${{ github.event.pull_request.base.label }}
+          PR_HEAD_LABEL: ${{ github.event.pull_request.head.label }}
