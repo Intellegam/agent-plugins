@@ -9,5 +9,5 @@ Verify structural changes with a local marketplace install.
 
 ## Required Checks
 
-Run the three suites in [plugins.yml](.github/workflows/plugins.yml) with
+Run the suites in [plugins.yml](.github/workflows/plugins.yml) with
 `PLUGIN_BASE` set to the PR merge base. Without it the cache check skips.

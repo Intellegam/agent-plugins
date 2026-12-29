@@ -66,6 +66,13 @@ class PluginContracts(unittest.TestCase):
             self.assertEqual(prefix, launcher)
             self.assertRegex(package, rf"^github:Intellegam/{plugin}-mcp#v{VERSION}\Z")
 
+    def test_code_has_no_banner_or_unused_suppression_comments(self):
+        weeds = r"(#|//|/\*)[[:space:]]*[-=*]{3,}|#[[:space:]]*noqa"
+        found = subprocess.run(
+            ["git", "grep", "-nE", weeds, "--", ".", ":!*.md"], cwd=ROOT, capture_output=True, text=True,
+        )
+        self.assertEqual(found.returncode, 1, found.stdout + found.stderr)
+
     def test_shipped_changes_refresh_plugin_cache(self):
         base = os.environ.get("PLUGIN_BASE")
         if not base:
