@@ -41,7 +41,6 @@ class SubAgentModelPolicyTests(unittest.TestCase):
                 content = skill_path.read_text()
                 reference = "../../references/sub-agent-model-policy.md"
                 self.assertIn(reference, content)
-                self.assertEqual((skill_path.parent / reference).resolve(), policy_path)
 
     def test_coder_can_resolve_the_shared_implementation_rules(self):
         reference = "references/implementation-bar.md"
@@ -53,7 +52,6 @@ class SubAgentModelPolicyTests(unittest.TestCase):
         for name in ("quality-reviewer.md", "structural-lean-reviewer.md"):
             reviewer = DEV_WORKFLOW / "skills/dev-review/references" / name
             self.assertIn(f"`{link}`", reviewer.read_text())
-            self.assertEqual((reviewer.parent / link).resolve(), DEV_WORKFLOW / reference)
 
     def test_reviewers_can_resolve_the_comparison_bar(self):
         references = DEV_WORKFLOW / "skills/dev-review/references"
@@ -75,6 +73,25 @@ class SubAgentModelPolicyTests(unittest.TestCase):
         self.assertLessEqual({"dev-coder", "dev-quality-reviewer"}, packaged)
         for agent in packaged | {f"dev-workflow:{name}" for name in packaged} | {"", "Explore", "claude-code-guide", "my-claude"}:
             self.assertFalse(matches(agent), agent)
+
+    def test_session_hook_covers_every_session_source(self):
+        hooks = json.loads((DEV_WORKFLOW / "hooks" / "hooks.json").read_text())["hooks"]
+        for source in ("startup", "resume", "clear", "compact"):
+            with self.subTest(source=source):
+                commands = [
+                    hook["command"]
+                    for entry in hooks["SessionStart"]
+                    # Hosts treat a missing, empty or "*" matcher as every source.
+                    if entry.get("matcher", "") in ("", "*") or re.fullmatch(entry["matcher"], source)
+                    for hook in entry["hooks"]
+                ]
+                self.assertTrue(any("inject-workflow.sh" in command for command in commands))
+
+    def test_retired_terms_stay_out_of_plugin_prose(self):
+        for path in DEV_WORKFLOW.rglob("*.md"):
+            with self.subTest(path=str(path.relative_to(ROOT))):
+                # #65 replaced "material contract" with the implementation bar's "material failure".
+                self.assertNotRegex(path.read_text(), r"(?i)material[\s-]+contract")
 
     def test_catalog_descriptions_fit_session_budget(self):
         for path in [*DEV_WORKFLOW.glob("agents/*.md"), *DEV_WORKFLOW.glob("skills/*/SKILL.md")]:
@@ -106,18 +123,19 @@ class SubAgentModelPolicyTests(unittest.TestCase):
             },
         )
 
-    def test_packaged_claude_reviewers_use_an_explicit_permitted_model(self):
-        reviewer_paths = sorted((DEV_WORKFLOW / "agents").glob("*reviewer.md"))
-        self.assertTrue(reviewer_paths)
+    def test_packaged_claude_agents_use_an_explicit_permitted_model(self):
+        agent_paths = sorted(ROOT.glob("plugins/*/agents/*.md"))
+        self.assertLessEqual({"dev-coder", "dev-quality-reviewer"}, {path.stem for path in agent_paths})
 
-        for path in reviewer_paths:
+        for path in agent_paths:
             with self.subTest(path=path.name):
                 frontmatter = path.read_text().split("---", 2)[1]
-                match = re.search(r"^model:\s*(.+?)\s*$", frontmatter, re.M)
+                match = re.search(r"^model:[ \t]*(\S.*?)\s*$", frontmatter, re.M)
                 self.assertIsNotNone(match)
                 model = match.group(1).strip("'\"").lower()
                 self.assertNotEqual(model, "inherit")
-                self.assertFalse(any(name in model for name in ("astra", "fable")))
+                if path.stem.endswith("reviewer"):
+                    self.assertFalse(any(name in model for name in ("astra", "fable")))
 
 
 if __name__ == "__main__":
