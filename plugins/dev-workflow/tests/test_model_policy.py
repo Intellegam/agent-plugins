@@ -60,6 +60,12 @@ class SubAgentModelPolicyTests(unittest.TestCase):
             with self.subTest(reviewer=name):
                 self.assertIn("`comparison-bar.md`", (references / name).read_text())
 
+    def test_reviewers_cap_p3_findings(self):
+        for name in ("correctness", "quality", "structural-lean"):
+            with self.subTest(reviewer=name):
+                contract = DEV_WORKFLOW / f"skills/dev-review/references/{name}-reviewer.md"
+                self.assertIn("Report at most five P3 findings.", contract.read_text())
+
     def test_subagent_hook_skips_reviewers_and_coders(self):
         hooks = json.loads((DEV_WORKFLOW / "hooks" / "hooks.json").read_text())["hooks"]
         matchers = [entry["matcher"] for entry in hooks["SubagentStart"]]

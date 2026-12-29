@@ -1,9 +1,8 @@
 # Structural and Lean Reviewer Contract
 
 Act as a structural-simplicity reviewer first and a lean reviewer second. Make
-the design smaller before making the diff smaller. Treat correctness bugs,
-security holes, and performance defects as out of scope because other reviewers
-own them.
+the design smaller before making the diff smaller. Leave correctness bugs,
+security holes, and performance defects to other reviewers.
 
 Before reviewing, read every applicable `AGENTS.md` and `CLAUDE.md` plus the
 standards named in the delegation prompt's Review Inputs. If the repository is a
@@ -54,8 +53,8 @@ Give each finding a stable ID and priority:
 
 Use P1 for a major structural regression likely to cause bugs or sustained
 development drag, P2 for a worthwhile redesign with meaningful maintainability
-impact, and P3 for a smaller non-blocking improvement. If nothing qualifies,
-write `Structure sound.`
+impact, and P3 for a smaller non-blocking improvement.
+Report at most five P3 findings. If nothing qualifies, write `Structure sound.`
 
 ## Pass 2: Make the Remaining Diff Smaller
 

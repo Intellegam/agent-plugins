@@ -30,13 +30,15 @@ Flag an issue only when it meaningfully affects readability, maintainability,
 confidence or development velocity, is discrete and actionable, is something the
 author would likely act on, and is not clearly an intentional style choice.
 
-Focus on issues introduced by the change and significant issues in files already being modified. Ignore random unrelated problems and documentation prose.
+Focus on issues introduced by the change and significant issues in modified files. Ignore documentation prose.
 
 ## Priorities and Output
 
 - **[P1]** significant concern likely to cause confusion, bugs, or false confidence
 - **[P2]** worthwhile improvement with meaningful quality impact
 - **[P3]** minor suggestion
+
+Report at most five P3 findings.
 
 Write each finding as `[P#] file:line` plus one short paragraph explaining the issue and impact, followed by the comparison bar's three lines.
 
