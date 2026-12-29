@@ -1,7 +1,8 @@
 """Check a PR's card and ask for a reason when a fix or refactor adds test lines.
 
-Reads PR_TITLE, PR_BODY, PR_BASE and PR_HEAD. Card errors fail the run; a missing
-test reason only warns.
+Reads PR_TITLE, PR_BODY, PR_BASE, PR_HEAD and the owner:branch labels
+PR_BASE_LABEL and PR_HEAD_LABEL. Card errors fail the run; a missing test reason
+only warns. Branch promotions carry no card and are skipped.
 """
 
 import html
@@ -15,6 +16,8 @@ SPEC = Path(__file__).resolve().parents[2] / "plugins/dev-workflow/references/pr
 UNRATED = "Not rated"
 LEVELS = ("●○○○ Low risk", "●●○○ Typical risk", "●●●○ High risk", "●●●● Very high risk")
 PRIORITIES = ("‼ Urgent priority", "▮▮▮ High priority", "▮▮▯ Medium priority", "▮▯▯ Low priority")
+# Long-lived branches in promotion order, as the promote skill names them.
+STAGES = ("dev", "staging", "main", "production")
 SECTIONS = ("#### Merge risk", "#### Size", "## Design changes")
 RATED_SECTIONS = ("#### Touches", "<sub>Overview as of <code>", "<!-- linear:extension")
 
@@ -22,9 +25,17 @@ REGION = re.compile(
     r"^<!-- pr-card:start head=[0-9a-f]{40} base=[0-9a-f]{40} target=\S+ -->\n(.*?)^<!-- pr-card:end -->",
     re.S | re.M,
 )
-CODE = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1|`[^`\n]+`", re.S | re.M)
+FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1", re.S | re.M)
+CODE = re.compile(FENCE.pattern + r"|`[^`\n]+`", FENCE.flags)
 TEST_PATH = re.compile(r"(^|/)(tests?|__tests__|fixtures)/|(^|/)test_[^/]*$|\.(test|spec)\.[^/]+$")
 REASON = re.compile(r"^[^\w\n]*material failures?[^\w\n]+\w", re.I | re.M)
+
+
+def is_promotion(base, head):
+    # Titles are free text, so only the branches decide. The owner rules out a fork's own dev or main.
+    base_owner, base_branch = base.split(":", 1)
+    head_owner, head_branch = head.split(":", 1)
+    return base_owner == head_owner and head_branch in STAGES and base_branch in STAGES[STAGES.index(head_branch) + 1 :]
 
 
 def card_errors(body):
@@ -66,12 +77,16 @@ def net_test_lines(base, head):
 
 
 def main():
+    if is_promotion(os.environ["PR_BASE_LABEL"], os.environ["PR_HEAD_LABEL"]):
+        print("Branch promotion: no PR card expected.")
+        return
+
     title = os.environ["PR_TITLE"]
     body = os.environ["PR_BODY"].replace("\r\n", "\n")
 
     if re.match(r"(fix|refactor)(\([^)]*\))?!?:", title, re.I):
         added = net_test_lines(os.environ["PR_BASE"], os.environ["PR_HEAD"])
-        if added > 0 and not REASON.search(html.unescape(body)):
+        if added > 0 and not REASON.search(html.unescape(FENCE.sub("", body))):
             print(
                 f"::warning title=Test lines::This fix or refactor adds {added} net test lines. Remove them, or add a "
                 "line to the PR body: 'Material failure: <what breaks unnoticed without the test>'."
