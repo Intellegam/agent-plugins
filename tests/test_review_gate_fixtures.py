@@ -10,8 +10,8 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evals/review-gate"))
-import fixtures  # noqa: E402
-import run  # noqa: E402
+import fixtures
+import run
 
 
 CASE = """\

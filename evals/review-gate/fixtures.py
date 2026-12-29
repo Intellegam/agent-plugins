@@ -38,7 +38,6 @@ class CaseError(ValueError):
     """A case file or fixture is invalid."""
 
 
-# --- YAML subset -----------------------------------------------------------
 # CI installs no packages, so cases use a strict subset of YAML: nested block
 # mappings and lists, quoted or plain scalars, flow lists of scalars, comments,
 # and `|` / `>` blocks. Anything else is an error, never a silent misread.
@@ -141,9 +140,6 @@ def _scalar(text: str, number: int) -> object:
     if text in ("null", "Null", "NULL", "True", "TRUE", "False", "FALSE"):
         raise CaseError(f"line {number}: quote this value: {text}")
     return text
-
-
-# --- Cases -----------------------------------------------------------------
 
 
 def _fields(where: str, value: object, required: set, optional: set = frozenset()) -> None:
@@ -296,9 +292,6 @@ def default_repos_root() -> Path:
         capture_output=True, text=True,
     )
     return Path(found.stdout.strip()).parents[1] if found.returncode == 0 else PLUGIN_REPO.parent
-
-
-# --- Snapshots -------------------------------------------------------------
 
 
 class Snapshots:
