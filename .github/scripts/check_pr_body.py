@@ -33,8 +33,8 @@ REASON = re.compile(r"^[^\w\n]*material failures?[^\w\n]+\w", re.I | re.M)
 
 def is_promotion(base, head):
     # Titles are free text, so only the branches decide. The owner rules out a fork's own dev or main.
-    base_owner, base_branch = base.split(":", 1)
-    head_owner, head_branch = head.split(":", 1)
+    base_owner, _, base_branch = base.partition(":")
+    head_owner, _, head_branch = head.partition(":")
     return base_owner == head_owner and head_branch in STAGES and base_branch in STAGES[STAGES.index(head_branch) + 1 :]
 
 
