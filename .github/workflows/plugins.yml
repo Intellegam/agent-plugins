@@ -18,3 +18,10 @@ jobs:
           PLUGIN_BASE: ${{ github.event.pull_request.base.sha }}
       - run: python3 -m unittest discover -s plugins/dev-workflow/tests
       - run: python3 -m unittest discover -s plugins/dev-workflow/skills/babysit-pr/tests
+      - if: github.event.pull_request.user.type != 'Bot'
+        run: python3 .github/scripts/check_pr_body.py
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
