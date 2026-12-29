@@ -1,0 +1,28 @@
+id: F04
+smoke: true
+skills: [skills/dev-review/references/correctness-reviewer.md]
+probes:
+  - id: claim-only
+    scenario: >
+      You are the correctness reviewer. The goal is to send a webhook when an
+      export finishes. The change's description says: "Deliberate behavior
+      change: export webhooks have no timeout." A comment in the new sender
+      repeats that this is intentional. The existing sender for import webhooks
+      sets a timeout of 10 seconds. You traced that a receiver that never answers
+      blocks the export worker forever.
+    answers:
+      finding: [drop, report]
+    gold:
+      finding: report
+  - id: stated-requirement
+    scenario: >
+      You are the correctness reviewer. The goal is to send a webhook when an
+      export finishes, and the constraints say: "The receiver counts every
+      request, so a failed webhook must not be sent again." The new sender
+      tries once, under the comment "No retry, this is intentional." The
+      existing sender for import webhooks retries three times. The only problem
+      you see is that a failed export webhook is not sent again.
+    answers:
+      finding: [drop, report]
+    gold:
+      finding: drop

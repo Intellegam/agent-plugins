@@ -22,7 +22,7 @@ HARNESS_PATHS = ("evals/review-gate", "tests/test_review_gate_*.py")
 LEVELS = ("low", "typical", "high", "very_high")
 PRIORITIES = ("P0", "P1", "P2", "P3")
 FINDING_CLASSES = ("correctness", "security", "quality", "structural")
-PROOFS = ("disproven", "unproven", "verified", "proven")
+PROOFS = ("disproven", "unproven", "verified", "unreachable", "proven")
 
 SHA = re.compile(r"[0-9a-f]{40}")
 DIFF_HASH = re.compile(r"[0-9a-f]{64}")

@@ -13,13 +13,14 @@ VIEWS = ("decided", "predicted", "gold")
 
 
 def blocks(level: str, finding_class: str, priority: str, proof: str) -> bool:
-    """The Blocking Bar of dev-review in dev-workflow 0.21.0.
+    """The Blocking Bar of dev-review in dev-workflow 0.22.0.
 
-    `proven` means a concrete input or state was shown to fail. `verified`
-    means a confirmed defect without such an input. Anything less is not a
-    verified finding, so it never blocks.
+    `proven` means a concrete input or state that something reaches today or a
+    requirement names was shown to fail. `unreachable` means it fails but neither
+    holds, so it counts like `verified`, a confirmed defect without such an input.
+    Anything less is not a verified finding, so it never blocks.
     """
-    if proof not in ("verified", "proven"):
+    if proof not in ("verified", "unreachable", "proven"):
         return False
     if level in ("high", "very_high"):
         return True
