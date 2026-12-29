@@ -57,12 +57,12 @@ scope.
 
 | Level (tier) | Initial reviewers | Fresh final gates |
 | --- | --- | --- |
-| **low** (tiny) | 1: broad correctness, plus quality when tests or material contracts change | at most one, only when a blocking fix changed behavior |
+| **low** (tiny) | 1: broad correctness, plus quality for tests or [material failure](../../references/implementation-bar.md) risk | at most one, only when a blocking fix changed behavior |
 | **typical** (normal) | 2–3: broad correctness plus 1–2 relevant specialists; a rated level takes the low end | at most one, only when review produced blocking fixes |
 | **high**, **very_high** (high-risk) | 5: broad correctness plus four independent risk-focused specialists | at least one, at most two |
 
-- A prose-only tiny change that alters no material contract skips the panel,
-  since `dev-sync` reviews prose. Every other panel includes the broad review.
+- A prose-only tiny change that risks no [material failure](../../references/implementation-bar.md)
+  skips the panel, since `dev-sync` reviews prose. Every other panel includes the broad review.
 - Work that `dev-check` rated high-risk for auth, data migrations or public
   APIs keeps the high-risk panel whatever its level.
 - When the diff rating calls for a bigger panel than the one that ran, with or
@@ -70,7 +70,7 @@ scope.
 
 Choose specialists from structural-and-lean, quality, applicable repository-specific reviewers (first when their declared trigger matches), and the change's own risks. High-risk work includes both structural-and-lean and quality unless a stronger repository-specific risk displaces one. Focus directs attention; every reviewer examines the complete target.
 
-Whenever the target adds, changes, or removes tests, or changes a material contract without touching tests, include the quality reviewer at every tier for its test-value verdicts; it cannot be displaced then. Once the PR has its verdicts, tests alone no longer require this reviewer.
+Whenever the target adds, changes, or removes tests, or risks a [material failure](../../references/implementation-bar.md) without touching tests, include the quality reviewer at every tier for its test-value verdicts; it cannot be displaced then. Once the PR has its verdicts, tests alone no longer require this reviewer.
 
 ## Merge Risk
 

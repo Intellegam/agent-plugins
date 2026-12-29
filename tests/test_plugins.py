@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -9,6 +10,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
+
+PLUGIN_ROOT_REFERENCE = re.compile(r'\$\{CLAUDE_PLUGIN_ROOT\}[\\"]*/([\w./-]*[\w-])')
+RELATIVE_REFERENCE = re.compile(
+    r"`((?:\.\./)+[\w./-]+|[\w-][\w./-]*/[\w./-]+\.\w+|[\w-]+\.md)`"  # code span
+    r"|\]\((?!\w+:)([\w.][^)#\s]*)"  # Markdown link
+)
+# Files of the repository a plugin runs in, and example paths.
+NOT_PLUGIN_FILES = {"AGENTS.md", "CLAUDE.md", "README.md", "SKILL.md", "src/config.py", "src/config.js"}
 
 
 def read(path):
@@ -65,6 +74,31 @@ class PluginContracts(unittest.TestCase):
             *prefix, package = [command["command"], *command["args"]]
             self.assertEqual(prefix, launcher)
             self.assertRegex(package, rf"^github:Intellegam/{plugin}-mcp#v{VERSION}\Z")
+
+    def test_plugin_file_references_resolve(self):
+        checked = 0
+        for path in [*ROOT.glob("plugins/**/*.md"), *ROOT.glob("plugins/*/hooks/hooks.json")]:
+            if "node_modules" in path.parts:
+                continue
+            plugin = ROOT.joinpath(*path.relative_to(ROOT).parts[:2])
+            text = path.read_text()
+            references = [(ref, [plugin]) for ref in PLUGIN_ROOT_REFERENCE.findall(text)]
+            for match in RELATIVE_REFERENCE.finditer(text):
+                ref = match[1] or match[2]
+                if ref not in NOT_PLUGIN_FILES:
+                    # A skill may name a file in its own references/ without the folder.
+                    folders = [path.parent] if "/" in ref else [path.parent, path.parent / "references"]
+                    references.append((ref, folders))
+            for ref, folders in references:
+                checked += 1
+                with self.subTest(file=str(path.relative_to(ROOT)), reference=ref):
+                    targets = [(folder / ref).resolve() for folder in folders]
+                    # Plugins are installed on their own, so a target outside the plugin is missing too.
+                    self.assertTrue(
+                        any(target.exists() and plugin in target.parents for target in targets),
+                        "Reference does not resolve inside its plugin",
+                    )
+        self.assertGreater(checked, 0)
 
     def test_shipped_changes_refresh_plugin_cache(self):
         base = os.environ.get("PLUGIN_BASE")
