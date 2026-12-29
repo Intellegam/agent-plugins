@@ -81,7 +81,7 @@ one, leave the code unchanged and report it as unverified.
 | --- | --- | --- |
 | `already-addressed` | A prior commit fixed a stale claim | Reply with commit/test evidence |
 | `false-alarm` | The claim does not match reality | Reply with empirical disproof |
-| `real-fix` | Bug that blocks under `dev-review`'s Blocking Bar | Fix and verify (a test only under the material-contract bar); batch with other fixes; push once; reply with evidence |
+| `real-fix` | Bug that blocks under `dev-review`'s Blocking Bar | Fix and verify (a test only under the [material-failure bar](../../references/implementation-bar.md)); batch with other fixes; push once; reply with evidence |
 | `optional` | Advisory under that bar, or a style-only suggestion | Leave the code; reply that it is optional and why |
 | `judgment-call` | Product tradeoff that fixing a blocking finding depends on, or a question only the user can answer | Ask the user; keep thread open; stop until decided |
 
