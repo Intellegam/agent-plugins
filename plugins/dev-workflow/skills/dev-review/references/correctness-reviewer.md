@@ -34,7 +34,7 @@ Flag an issue only when all are true:
 6. The affected code path or scenario is provable.
 7. It is not an intentional behavior change whose reason passes the comparison bar.
 
-Ignore documentation (agent instructions such as skills, hooks and prompts define behavior and are not documentation), style-only observations, pre-existing bugs, and speculative concerns. Return every qualifying finding rather than stopping after the first. If nothing qualifies, report no findings.
+Ignore documentation (agent instructions such as skills, hooks and prompts define behavior and are not documentation), style-only observations, pre-existing bugs, and speculative concerns. Return every P0–P2 finding. Report at most five P3 findings. If nothing qualifies, report no findings.
 
 ## Priorities
 
