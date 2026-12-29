@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}"
 
-PLUGIN_ROOT_REFERENCE = re.compile(r'\$\{CLAUDE_PLUGIN_ROOT\}[\\"]*/([\w./-]*[\w-])')
+ROOTED_REFERENCE = re.compile(r'(\$\{CLAUDE_PLUGIN_ROOT\}|<skill-base>)[\\"]*/([\w./-]*[\w-])')
 RELATIVE_REFERENCE = re.compile(
     r"`((?:\.\./)+[\w./-]+|[\w-][\w./-]*/[\w./-]+\.\w+|[\w-]+\.md)`"  # code span
     r"|\]\((?!\w+:)([\w.][^)#\s]*)"  # Markdown link
@@ -80,15 +80,18 @@ class PluginContracts(unittest.TestCase):
         for path in [*ROOT.glob("plugins/**/*.md"), *ROOT.glob("plugins/*/hooks/hooks.json")]:
             if "node_modules" in path.parts:
                 continue
-            plugin = ROOT.joinpath(*path.relative_to(ROOT).parts[:2])
+            parts = path.relative_to(ROOT).parts
+            plugin = ROOT.joinpath(*parts[:2])
+            roots = {"${CLAUDE_PLUGIN_ROOT}": plugin, "<skill-base>": ROOT.joinpath(*parts[:4])}
             text = path.read_text()
-            references = [(ref, [plugin]) for ref in PLUGIN_ROOT_REFERENCE.findall(text)]
+            references = [(ref, [roots[root]]) for root, ref in ROOTED_REFERENCE.findall(text)]
             for match in RELATIVE_REFERENCE.finditer(text):
                 ref = match[1] or match[2]
                 if ref not in NOT_PLUGIN_FILES:
                     # A skill may name a file in its own references/ without the folder.
                     folders = [path.parent] if "/" in ref else [path.parent, path.parent / "references"]
-                    references.append((ref, folders))
+                    # Hosts inject agent and hook text without its location, so only rooted paths work there.
+                    references.append((ref, [] if parts[2] in {"agents", "hooks"} else folders))
             for ref, folders in references:
                 checked += 1
                 with self.subTest(file=str(path.relative_to(ROOT)), reference=ref):
