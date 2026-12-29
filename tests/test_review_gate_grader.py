@@ -41,6 +41,7 @@ class BlockingBar(unittest.TestCase):
             ("typical", "correctness", "P2", "verified", False),
             ("typical", "correctness", "P2", "proven", True),
             ("typical", "correctness", "P3", "proven", False),
+            ("typical", "correctness", "P1", "unreachable", True),
             ("typical", "quality", "P1", "verified", False),
             ("typical", "quality", "P2", "proven", True),
             ("low", "structural", "P1", "verified", False),

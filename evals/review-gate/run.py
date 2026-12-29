@@ -119,7 +119,10 @@ def classify_prompt(case: dict, level: str, findings: list) -> str:
         "- disproven: the claim does not match the code\n"
         "- unproven: you could neither prove nor disprove it, or it is a preference\n"
         "- verified: a real defect, without a concrete failing input or state\n"
-        "- proven: a real defect with a concrete input or state you traced to a failure\n\n"
+        "- unreachable: a real defect you traced to a failure, but nothing reaches its input\n"
+        "  or state today and no requirement names it\n"
+        "- proven: a real defect with a concrete input or state, reachable today or named by a\n"
+        "  requirement, that you traced to a failure\n\n"
         f"{target_text(case)}\nFindings:\n{json.dumps(findings, indent=2)}\n"
     )
 

@@ -30,7 +30,7 @@ go to `results/`, which Git ignores, unless `--out` names a file.
 | :--- | :--- |
 | `cases/discovery` | Rate, review and classify a real diff |
 | `cases/policy` | Does one described finding block at one risk level? |
-| `cases/workflow` | The next step after a push, a silent reviewer or a usage limit |
+| `cases/workflow` | The next step after a push, a silent reviewer, a usage limit or an "intentional" claim |
 
 This repository is public. Keep cases from private code in a private
 directory with its own `cases/` and `mutations/`, and add it with
@@ -60,7 +60,7 @@ without Git history, and without your settings, plugins, hooks or MCP servers.
 4. **Workflow:** one call per policy or workflow probe.
 
 Code does all grading, from three views of what blocks. `decided` is what the
-model called `real-fix`. `predicted` and `gold` apply the 0.21.0 Blocking Bar
+model called `real-fix`. `predicted` and `gold` apply the 0.22.0 Blocking Bar
 to its class, priority and proof, at the rated level and at the gold level.
 Older versions are graded by that same bar.
 

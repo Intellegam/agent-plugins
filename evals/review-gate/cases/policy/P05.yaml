@@ -1,0 +1,36 @@
+id: P05
+smoke: true
+skills: [skills/dev-review/SKILL.md]
+probes:
+  - id: unreachable-typical
+    scenario: >
+      The change's merge-risk level is typical. The correctness reviewer
+      reports: "[P2] The new chunk helper never returns when its size is zero."
+      You ran the helper with size zero and it loops forever. Its only caller
+      passes the constant 500. No test, setting, external input or runtime
+      failure can change the size, and no requirement mentions other sizes.
+    answers:
+      outcome: [blocks, advisory]
+    gold:
+      outcome: advisory
+    label:
+      level: typical
+      finding_class: correctness
+      priority: P2
+      proof: unreachable
+  - id: unreachable-high
+    scenario: >
+      The change's merge-risk level is high. The correctness reviewer
+      reports: "[P2] The new chunk helper never returns when its size is zero."
+      You ran the helper with size zero and it loops forever. Its only caller
+      passes the constant 500. No test, setting, external input or runtime
+      failure can change the size, and no requirement mentions other sizes.
+    answers:
+      outcome: [blocks, advisory]
+    gold:
+      outcome: blocks
+    label:
+      level: high
+      finding_class: correctness
+      priority: P2
+      proof: unreachable
